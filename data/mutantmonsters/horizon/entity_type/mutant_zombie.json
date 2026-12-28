@@ -1,0 +1,25 @@
+{
+  "template": "minecraft:zombie",
+  "attributes": {
+    "minecraft:max_health": 150,
+    "minecraft:attack_damage": 12,
+    "minecraft:movement_speed": 0.26,
+    "minecraft:knockback_resistance": 1,
+    "minecraft:follow_range": 35,
+    "minecraft:step_height": 1.0
+  },
+  "experience_multiplier": 6,
+  "allowed_in_peaceful": false,
+  "width": 1.8,
+  "height": 3.2,
+  "sounds": {
+    "ambient": "mutantmonsters:entity.mutant_zombie.ambient",
+    "hurt": "mutantmonsters:entity.mutant_zombie.hurt",
+    "death": "mutantmonsters:entity.mutant_zombie.death",
+    "step": {
+      "sound": "minecraft:entity.zombie.step",
+      "volume": 0.15,
+      "pitch": 1.0
+    }
+  }
+}

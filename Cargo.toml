@@ -1,0 +1,15 @@
+[package]
+name = "mutant-monsters-horizon"
+version = "0.1.0"
+edition = "2024"
+license = "AGPL-3.0-or-later"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+horizon-mod-api = { path = ".horizon/sdk/api/crates/horizon-mod-api" }
+
+[package.metadata.horizon]
+sdk = "a397caeaceaf33013856fcc42e439022effa5edb"

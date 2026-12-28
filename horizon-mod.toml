@@ -1,0 +1,19 @@
+id = "mutantmonsters"
+name = "Mutant Monsters - Horizon (development)"
+version = "0.1.0"
+description = "Unofficial work-in-progress port; initial zombie prototype, not feature complete."
+authors = ["Gt La"]
+credits = "Original Mutant Monsters: shcott21, Chumbanotz, Fuzs, tdstress"
+license = "AGPL-3.0-or-later"
+api = "0.2"
+side = "both"
+capabilities = ["registries"]
+
+[[jar]]
+id = "mutantmonsters"
+version = "26.4.2"
+sha512 = "932dfe21560fe53cfc3c222ef7b1411c684f463654f6c2c489f81971d7361822a83c3b3bd389cf2a73ac4f1e1ec16d999752d8ad8765b2a6494bc3307c8d6e68"
+take = ["assets/mutantmonsters/textures/entity/mutant_zombie.png", "assets/mutantmonsters/textures/entity/mutant_creeper.png", "assets/mutantmonsters/sounds/entity/mutant_zombie", "assets/mutantmonsters/items/hulk_hammer.json", "assets/mutantmonsters/models/item/hulk_hammer.json", "assets/mutantmonsters/models/item/hulk_hammer_in_hand.json", "assets/mutantmonsters/textures/item/hulk_hammer.png", "assets/mutantmonsters/textures/item/hulk_hammer_model.png", "assets/mutantmonsters/textures/item/hulk_hammer_model0.png", "assets/mutantmonsters/textures/item/hulk_hammer_model1.png"]
+
+
+

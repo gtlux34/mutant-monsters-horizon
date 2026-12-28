@@ -1,0 +1,39 @@
+{
+  "template": "minecraft:stick",
+  "components": {
+    "minecraft:max_damage": 150,
+    "minecraft:damage": 0,
+    "minecraft:item_model": "mutantmonsters:hulk_hammer",
+    "minecraft:enchantable": {
+      "value": 15
+    },
+    "minecraft:attribute_modifiers": [
+      {
+        "type": "minecraft:attack_damage",
+        "id": "minecraft:base_attack_damage",
+        "amount": 8.0,
+        "operation": "add_value",
+        "slot": "mainhand"
+      },
+      {
+        "type": "minecraft:attack_speed",
+        "id": "minecraft:base_attack_speed",
+        "amount": -2.9000000953674316,
+        "operation": "add_value",
+        "slot": "mainhand"
+      }
+    ],
+    "minecraft:tool": {
+      "rules": [],
+      "default_mining_speed": 1.0,
+      "damage_per_block": 2,
+      "can_destroy_blocks_in_creative": false
+    },
+    "minecraft:weapon": {
+      "item_damage_per_attack": 1,
+      "disable_blocking_for_seconds": 10.0
+    }
+  },
+  "max_stack_size": 1,
+  "rarity": "uncommon"
+}

@@ -1,0 +1,11 @@
+/.horizon/
+/reference/
+/reference-java/
+/test-runtime/
+/test-run/
+/target/
+/dist/
+/publish/
+*.hmod
+*.jar
+*.log

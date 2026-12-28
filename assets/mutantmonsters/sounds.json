@@ -1,0 +1,55 @@
+{
+  "entity.mutant_zombie.ambient": {
+    "sounds": [
+      "mutantmonsters:entity/mutant_zombie/ambient1",
+      "mutantmonsters:entity/mutant_zombie/ambient2",
+      "mutantmonsters:entity/mutant_zombie/ambient3"
+    ]
+  },
+  "entity.mutant_zombie.hurt": {
+    "sounds": [
+      "mutantmonsters:entity/mutant_zombie/hurt1",
+      "mutantmonsters:entity/mutant_zombie/hurt2"
+    ]
+  },
+  "entity.mutant_zombie.death": {
+    "sounds": [
+      "mutantmonsters:entity/mutant_zombie/hurt1",
+      "mutantmonsters:entity/mutant_zombie/hurt2"
+    ]
+  },
+  "entity.mutant_zombie.attack": {
+    "sounds": [
+      "mutantmonsters:entity/mutant_zombie/attack"
+    ]
+  },
+  "entity.mutant_zombie.roar": {
+    "sounds": [
+      {
+        "name": "mutantmonsters:entity/mutant_zombie/roar1",
+        "weight": 2,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "mutantmonsters:entity/mutant_zombie/roar2",
+        "weight": 2,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "mutantmonsters:entity/mutant_zombie/roarslow1",
+        "weight": 1,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "mutantmonsters:entity/mutant_zombie/roarslow2",
+        "weight": 1,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "entity.mutant_zombie.grunt": {
+    "sounds": [
+      "mutantmonsters:entity/mutant_zombie/grunt"
+    ]
+  }
+}

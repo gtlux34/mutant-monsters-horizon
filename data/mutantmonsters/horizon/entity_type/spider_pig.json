@@ -1,1 +1,23 @@
-{"template":"minecraft:wolf","attributes":{"minecraft:max_health":40,"minecraft:attack_damage":3,"minecraft:movement_speed":0.25,"minecraft:step_height":0.6},"width":1.4,"height":0.9,"shadow_radius":0.8,"allowed_in_peaceful":true,"sounds":{"ambient":"minecraft:entity.pig.ambient","hurt":"minecraft:entity.pig.hurt","death":"minecraft:entity.pig.death"}}
+{
+  "template": "minecraft:wolf",
+  "attributes": {
+    "minecraft:max_health": 40,
+    "minecraft:attack_damage": 3,
+    "minecraft:movement_speed": 0.25,
+    "minecraft:step_height": 0.6
+  },
+  "width": 1.4,
+  "height": 0.9,
+  "shadow_radius": 0.8,
+  "allowed_in_peaceful": true,
+  "sounds": {
+    "ambient": "mutantmonsters:entity.spider_pig.ambient",
+    "hurt": "mutantmonsters:entity.spider_pig.hurt",
+    "death": "mutantmonsters:entity.spider_pig.death",
+    "step": {
+      "sound": "minecraft:entity.spider.step",
+      "volume": 0.15,
+      "pitch": 1.0
+    }
+  }
+}

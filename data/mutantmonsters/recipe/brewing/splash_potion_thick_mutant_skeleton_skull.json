@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:brewing",
+  "input": {
+    "item": "minecraft:splash_potion",
+    "potion_contents": {
+      "potions": "minecraft:thick"
+    }
+  },
+  "reagent": "mutantmonsters:mutant_skeleton_skull",
+  "output": {
+    "id": "mutantmonsters:chemical_x"
+  }
+}

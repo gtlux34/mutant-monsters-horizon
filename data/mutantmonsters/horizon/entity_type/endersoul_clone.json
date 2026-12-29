@@ -1,1 +1,16 @@
-{"template":"minecraft:enderman","attributes":{"minecraft:max_health":1,"minecraft:attack_damage":1,"minecraft:movement_speed":0.3,"minecraft:step_height":1},"width":0.6,"height":2.9,"shadow_radius":0.5,"allowed_in_peaceful":false}
+{
+  "template": "minecraft:enderman",
+  "attributes": {
+    "minecraft:max_health": 1,
+    "minecraft:attack_damage": 1,
+    "minecraft:movement_speed": 0.3,
+    "minecraft:step_height": 1
+  },
+  "width": 0.6,
+  "height": 2.9,
+  "shadow_radius": 0.5,
+  "allowed_in_peaceful": false,
+  "sounds": {
+    "death": "mutantmonsters:entity.endersoul_clone.death"
+  }
+}

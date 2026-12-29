@@ -19,3 +19,12 @@
 - [ ] Testes em multiplayer dedicado, desempenho e regressão em mundo de produção.
 
 O código usa adaptadores de entidades quando uma espécie-base não está disponível na API atual. Os recursos externos mantêm a licença original. A prévia não garante paridade integral nem segurança para saves importantes.
+
+## Atualização do candidato de desenvolvimento
+
+O candidato mais recente implementa Chemical X, Creeper Shard, sete ovos de invocação,
+montaria e reprodução de Spider Pig, rastreador de Creeper Minion e aparecimento natural
+configurável. Cinquenta testes unitários passaram, assim como a compilação e validação
+estática do WASM pelo empacotador oficial. Essas alterações ainda precisam de teste no
+jogo. Os itens pendentes acima continuam sendo requisitos de validação.
+Consulte [RUNTIME_VALIDATION.md](RUNTIME_VALIDATION.md) e [ISSUES.md](ISSUES.md).

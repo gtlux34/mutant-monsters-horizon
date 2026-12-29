@@ -1,31 +1,31 @@
-# Mutant Monsters para Horizon
+# Mutant Monsters - Horizon (unofficial)
 
-Port não oficial do [Mutant Monsters](https://github.com/Fuzss/mutant-monsters) 26.4.2 para Horizon Nightly `a397cae` (Minecraft 26.4.1), desenvolvido em Rust e WebAssembly.
+Development port of [Mutant Monsters 26.4.2](https://github.com/Fuzss/mutant-monsters) to Horizon Nightly `a397cae` / Minecraft 26.4.1. This is an independent, unofficial project, not the original mod or an official Horizon release.
 
-**Prévia em desenvolvimento: não use em mundos importantes.** O aparecimento natural completo, multiplayer e fidelidade de todos os comportamentos ainda não estão validados.
+**Status:** development candidate, not a finished release. Six main mutants, Creeper Minion, minion egg, Endersoul clones/fragments, skeleton parts, projectiles and core items have Rust/SDK implementations. Previous isolated game builds verified many original models and principal attacks. Recent additions (Chemical X, Creeper Shard, Spider Pig mount/breeding, tracker, natural spawns and settings) still require actual in-game integration checks. Fifty unit tests pass and the exact official Horizon WASM packer produced and statically checked a candidate; this does not establish gameplay, visual or multiplayer parity.
 
-## Progresso
+| Feature | State |
+| --- | --- |
+| Zombie, Creeper, Skeleton, Enderman, Snow Golem, Spider Pig | Original-model adaptations and combat; earlier isolated game tests, further comparison required |
+| Chemical X, Creeper Shard, seven spawn eggs, tracker and natural spawns | Implemented, runtime validation pending |
+| Spider Pig mount/steering/breeding and Creeper Minion fuse | Implemented, runtime validation pending |
+| Shoulder riding, white fuse overlay, original vanilla conversion advancement | Incomplete or SDK-limited; see development issues |
+| Resource and model caching | Original geometry with fallback; actual performance benchmark pending |
 
-| Recurso | Estado de desenvolvimento |
-|---|---|
-| Zumbi Mutante | Modelo, ressurreições, onda sísmica, rugido, arremesso, morte e Hammer validados em jogo |
-| Creeper Mutante | Modelo, raio, carga, salto, explosão, minions, ovo e interação com pet testados |
-| Esqueleto Mutante | Modelo, besta, tiros, efeitos, combate corpo a corpo, ossos e armadura testados |
-| Enderman Mutante | Modelo, braços, teleporte, agarrão, grito, clones, morte, fragmentos e Mão Endersoul testados |
-| Golem de Neve Mutante | Modelo, domesticação, tosquia, cura, gelo, combate natural e terreno testados |
-| Spider Pig | Modelo, 40 HP, conversão de porcos, teias, domesticação, alimento e sela testados; montaria pendente |
-| Chemical X e demais detalhes | Em desenvolvimento |
+## Build and test
 
-A base visual de todos os seis mutantes foi comparada em Minecraft Java original e Horizon. Existem diferenças nos shaders, animações específicas e detalhes da IA. Os testes foram feitos em mundos isolados, não em multiplayer real. O último conjunto de testes unitários compilou e passou 30 testes.
+Use the SDK pinned in `Cargo.toml` and the corresponding [Horizon source](https://github.com/horizon-rust/horizon/tree/a397caeaceaf33013856fcc42e439022effa5edb). The official `cargo-horizon-mod` tool uses Rust `1.99.1` for the WASM group on this pin. Build with the genuine shared-group packer rather than a standalone `cargo build --target wasm32-unknown-unknown`.
 
-Veja [ROADMAP](docs/ROADMAP.md) para as limitações e próximos passos.
+```sh
+cargo test --lib --locked
+cargo horizon-mod build --wasm
+cargo horizon-mod check target/horizon-mod/mutantmonsters.hmod
+```
 
-## Desenvolvimento
+The isolated test scripts take a legal local Minecraft installation and the independently acquired upstream JAR. See `docs/RUNTIME_VALIDATION.md` and `docs/ISSUES.md` for the test plan and development issues. Never run development tests on an existing survival save.
 
-Veja [BUILD.md](BUILD.md) e [NOTICE](NOTICE). O SDK está fixado no commit `a397caeaceaf33013856fcc42e439022effa5edb`.
+## Assets and licensing
 
-## Licença e recursos
+The code is AGPL-3.0-or-later. The original mod's images, models, sounds and other separately licensed art remain the property of their respective rightsholders; the external JAR manifest identifies the required original release and checksum. No original JAR, PNG or OGG asset is bundled in this project's package. Players must supply their own original JAR through Horizon's supported external-resource mechanism; do not redistribute extracted art.
 
-O código está licenciado sob AGPL-3.0-or-later. As texturas, sons e artes do mod original têm licença separada de todos os direitos reservados e **não são distribuídos neste repositório**. O manifesto referencia o JAR oficial 26.4.2 por SHA-512; obtenha-o pela distribuição oficial.
-
-Créditos a shcott21, Chumbanotz, Fuzs e tdstress. Este port não é afiliado nem endossado pelos autores originais.
+See `LICENSE`, `NOTICE` and `docs/UPSTREAM-ASSET-LICENSE.txt` for attribution and the original asset-license notice.

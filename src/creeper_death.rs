@@ -13,7 +13,7 @@ impl CreeperDeath{
   let Some(m)=host.mob(e)else{return Flow::Continue;};if !m.living().set_health(host,1.){return Flow::Continue;}
   if tags.iter().any(|t|t==DYING){return Flow::Cancel;}
   let direct=(event.source.direct>0).then(||host.entity(event.source.direct as u32)).flatten();let causing=(event.source.causing>0).then(||host.entity(event.source.causing as u32)).flatten();
-  let owner=causing.and_then(|a|a.known_uuid(host)).filter(|uuid|host.player(*uuid).is_some());
+  let owner=crate::rewards::credit(host,e,event.source.causing);crate::rewards::extend(host,e,100);
   e.add_tag(host,DYING);e.add_tag(host,&format!("{TIMER}100"));if let Some(u)=owner{e.add_tag(host,&format!("{OWNER}{u:032x}"));}let _=m.stop(host);let _=m.set_ai_paused(host,true);let _=e.set_pose(host,Pose::Dying,false);let _=e.play_sound(host,"mutantmonsters:entity.mutant_creeper.death",2.,1.);crate::creeper_visual::broadcast(host,e,charged,0,1);
   self.active.lock().unwrap().insert(e.id(),Death{e,left:100,charged,cause:event.source.damage_type.into(),direct,causing,owner});Flow::Cancel
  }

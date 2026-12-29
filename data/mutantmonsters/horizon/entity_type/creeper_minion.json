@@ -1,1 +1,17 @@
-{"template":"minecraft:creeper","attributes":{"minecraft:max_health":4,"minecraft:movement_speed":0.25,"minecraft:attack_damage":0},"width":0.3,"height":0.85,"shadow_radius":0.25,"allowed_in_peaceful":false}
+{
+  "template": "minecraft:creeper",
+  "attributes": {
+    "minecraft:max_health": 4,
+    "minecraft:movement_speed": 0.25,
+    "minecraft:attack_damage": 0
+  },
+  "width": 0.3,
+  "height": 0.85,
+  "shadow_radius": 0.25,
+  "allowed_in_peaceful": true,
+  "sounds": {
+    "ambient": "mutantmonsters:entity.creeper_minion.ambient",
+    "hurt": "mutantmonsters:entity.creeper_minion.hurt",
+    "death": "mutantmonsters:entity.creeper_minion.death"
+  }
+}

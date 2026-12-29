@@ -7,7 +7,7 @@
     "minecraft:knockback_resistance": 1.0,
     "minecraft:step_height": 1.0
   },
-  "experience_multiplier": 6,
+  "experience_multiplier": 4,
   "allowed_in_peaceful": false,
   "width": 1.99,
   "height": 2.8,

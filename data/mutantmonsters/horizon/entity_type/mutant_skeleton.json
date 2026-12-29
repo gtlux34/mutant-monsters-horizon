@@ -1,1 +1,26 @@
-{"template":"minecraft:skeleton","attributes":{"minecraft:max_health":150,"minecraft:attack_damage":3,"minecraft:follow_range":48,"minecraft:movement_speed":0.27,"minecraft:knockback_resistance":0.75,"minecraft:step_height":1},"width":1.2,"height":3.6,"shadow_radius":0.6,"allowed_in_peaceful":false}
+{
+  "template": "minecraft:skeleton",
+  "attributes": {
+    "minecraft:max_health": 150,
+    "minecraft:attack_damage": 3,
+    "minecraft:follow_range": 48,
+    "minecraft:movement_speed": 0.27,
+    "minecraft:knockback_resistance": 0.75,
+    "minecraft:step_height": 1
+  },
+  "width": 1.2,
+  "height": 3.6,
+  "shadow_radius": 0.6,
+  "allowed_in_peaceful": false,
+  "sounds": {
+    "ambient": "mutantmonsters:entity.mutant_skeleton.ambient",
+    "hurt": "mutantmonsters:entity.mutant_skeleton.hurt",
+    "death": "mutantmonsters:entity.mutant_skeleton.death",
+    "step": {
+      "sound": "mutantmonsters:entity.mutant_skeleton.step",
+      "volume": 0.15,
+      "pitch": 1.0
+    }
+  },
+  "experience_multiplier": 4
+}

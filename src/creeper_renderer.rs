@@ -6,6 +6,8 @@ use std::{f32::consts::{PI,FRAC_PI_2},sync::OnceLock};
 pub struct CreeperRenderer;
 static MODEL:OnceLock<ModelPart>=OnceLock::new();
 static ARMOR:OnceLock<ModelPart>=OnceLock::new();
+static CACHE:crate::kept_geometry::Cache=crate::kept_geometry::Cache::new();static ARMOR_CACHE:crate::kept_geometry::Cache=crate::kept_geometry::Cache::new();
+pub fn prepare_kept(h:&mut dyn ClientHost){if h.local_player().is_some(){CACHE.initialize(h,"mutantmonsters:kept_creeper",MODEL.get_or_init(build));ARMOR_CACHE.initialize(h,"mutantmonsters:kept_creeper_armor",ARMOR.get_or_init(||build_with(CubeDeformation::new(2.))));}}
 const SPRITE:&str="mutantmonsters:entity/mutant_creeper";
 fn build_with(grow:CubeDeformation)->ModelPart{
     let mut m=MeshDefinition::new();let root=m.root();
@@ -48,14 +50,14 @@ fn pose(model:&mut ModelPart,e:&EntityRenderState,swing:f32){
 impl EntityRenderer for CreeperRenderer{
     fn submit(&self,e:&EntityRenderState,draw:&mut dyn BlockEntityDrawContext)->Result<(),String>{
         let (charged,swing,death)=crate::creeper_visual::read(e.id,e.partial);
-        let mut model=MODEL.get_or_init(build).clone();pose(&mut model,e,swing);
+        let base=MODEL.get_or_init(build);let mut model=CACHE.pose(base);pose(&mut model,e,swing);
         let Some(l)=e.living.as_ref()else{return Err("Missing living state".into());};
         if death>0.{draw.translate([(e.age*2.13+e.id as f32).sin()*0.07,0.,(e.age*1.79).cos()*0.07]);}
         draw.rotate_about([0.,1.,0.],-l.body_rot,[0.;3]);
         let scale=l.scale*(1.2-death/100.*0.4);
         draw.scale([scale,-scale,-scale]);draw.translate([0.,-1.501,0.]);
-        if !draw.model_part(&model,SPRITE,0xFFFFFF){return Err("Original mutant creeper sprite missing".into());}
-        if charged{let mut armor=ARMOR.get_or_init(||build_with(CubeDeformation::new(2.))).clone();pose(&mut armor,e,swing);draw.unlit(true);let _=draw.model_part(&armor,"entity/creeper/creeper_armor",0xFFFFFF);draw.unlit(false);}
+        if !CACHE.draw(draw,base,&model,SPRITE,0xFFFFFF){return Err("Original mutant creeper sprite missing".into());}
+        if charged{let base_armor=ARMOR.get_or_init(||build_with(CubeDeformation::new(2.)));let mut armor=ARMOR_CACHE.pose(base_armor);pose(&mut armor,e,swing);draw.unlit(true);let _=ARMOR_CACHE.draw(draw,base_armor,&armor,"entity/creeper/creeper_armor",0xFFFFFF);draw.unlit(false);}
         Ok(())
     }
 }

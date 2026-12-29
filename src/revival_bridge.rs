@@ -67,7 +67,7 @@ impl RevivalBridge {
             self.active.lock().unwrap().remove(&entity);self.finals.lock().unwrap().remove(&entity);return Flow::Continue;
         }
         if tags.iter().any(|t|t==FINAL){let _=mob.living().set_health(host,1.);return Flow::Cancel;}
-        let fire=entity.is_on_fire(host).unwrap_or(false);
+        let _=crate::rewards::credit(host,entity,event.source.causing);let fire=entity.is_on_fire(host).unwrap_or(false);
         let bypass=matches!(event.source.damage_type,"minecraft:generic_kill"|"minecraft:in_fire"|"minecraft:on_fire"|"minecraft:lava");
         if fire||bypass||lives(host,entity)==0{
             let direct=(event.source.direct>0).then(||host.entity(event.source.direct as u32)).flatten();
@@ -78,6 +78,7 @@ impl RevivalBridge {
         // Queued once, not every tick of every mob.
         let tags=entity.tags(host).unwrap_or_default();
         if !tags.iter().any(|tag|tag==DOWN){
+            crate::rewards::extend(host,entity,i64::from(crate::zombie::REVIVE_TICKS));
             if mob.ai_paused(host)==Some(true) && (!tags.iter().any(|t|t==crate::slam_bridge::ACTIVE_TAG)||tags.iter().any(|t|t==crate::slam_bridge::PAUSED_TAG)){entity.add_tag(host,WAS_PAUSED);}
             entity.add_tag(host,&timer_tag(crate::zombie::REVIVE_TICKS));
             entity.add_tag(host,DOWN);
@@ -92,6 +93,7 @@ impl RevivalBridge {
     fn begin_final(&self,host:&mut dyn ServerHost,e:EntityRef,cause:&str,direct:Option<EntityRef>,causing:Option<EntityRef>)->bool{
         let Some(mob)=host.mob(e)else{return false;};if !mob.living().set_health(host,1.){return false;}
         let tags=e.tags(host).unwrap_or_default();
+        let _=crate::rewards::credit(host,e,0);crate::rewards::extend(host,e,100);
         let old=self.active.lock().unwrap().remove(&e);let start=old.map(|(t,_)|140-t).unwrap_or(0);
         if let Some((t,_))=old{e.remove_tag(host,&timer_tag(t));}
         if !tags.iter().any(|t|t==DOWN)&&mob.ai_paused(host)==Some(true)&&(!tags.iter().any(|t|t==crate::slam_bridge::ACTIVE_TAG)||tags.iter().any(|t|t==crate::slam_bridge::PAUSED_TAG)){e.add_tag(host,WAS_PAUSED);}
@@ -114,7 +116,7 @@ impl RevivalBridge {
             // Horizon may keep the vanilla corpse for 20 additional ticks; no public deathTime setter.
             self.finals.lock().unwrap().remove(&e);e.add_tag(host,FINALIZING);e.remove_tag(host,FINAL);e.remove_tag(host,&final_timer(1));e.remove_tag(host,&final_start(a.start));e.remove_tag(host,DOWN);e.remove_tag(host,WAS_PAUSED);
             crate::animation_sync::broadcast(host,e,0);let _=e.set_damage_cooldown_time(host,0);
-            let result=e.hurt(host,&a.cause,1000.,a.direct,a.causing);
+            let causing=a.causing.or_else(||crate::rewards::credit(host,e,0).and_then(|u|host.player(u)).map(|p|p.entity()));let result=e.hurt(host,&a.cause,1000.,a.direct,causing);
             if result!=Some(true){let _=e.set_damage_cooldown_time(host,0);let _=e.hurt(host,"minecraft:generic_kill",1000.,None,None);}
             // If the engine refused both hurt paths, retry normal death next tick instead of freezing forever.
             if e.is_alive(host)==Some(true){e.remove_tag(host,FINALIZING);e.add_tag(host,DOWN);e.add_tag(host,FINAL);e.add_tag(host,&final_timer(1));e.add_tag(host,&final_start(a.start));a.left=1;self.finals.lock().unwrap().insert(e,a);}

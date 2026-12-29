@@ -34,7 +34,21 @@
   "item.mutantmonsters.endersoul_hand": "Endersoul Hand",
   "entity.mutantmonsters.endersoul_fragment": "Endersoul Fragment",
   "entity.mutantmonsters.endersoul_clone": "Endersoul Clone",
-  "entity.mutantmonsters.throwable_block": "Throwable Block"
+  "entity.mutantmonsters.throwable_block": "Throwable Block",
+  "item.mutantmonsters.chemical_x": "Chemical X",
+  "entity.mutantmonsters.skull_spirit": "Skull Spirit",
+  "item.mutantmonsters.creeper_shard": "Creeper Shard",
+  "item.mutantmonsters.creeper_minion_spawn_egg": "Creeper Minion Spawn Egg",
+  "item.mutantmonsters.mutant_creeper_spawn_egg": "Mutant Creeper Spawn Egg",
+  "item.mutantmonsters.mutant_enderman_spawn_egg": "Mutant Enderman Spawn Egg",
+  "item.mutantmonsters.mutant_skeleton_spawn_egg": "Mutant Skeleton Spawn Egg",
+  "item.mutantmonsters.mutant_snow_golem_spawn_egg": "Mutant Snow Golem Spawn Egg",
+  "item.mutantmonsters.spider_pig_spawn_egg": "Spider Pig Spawn Egg",
+  "item.mutantmonsters.creeper_minion_tracker": "Creeper Minion Tracker",
+  "gui.mutantmonsters.tracker.option.0.0": "Destroy blocks: OFF",
+  "gui.mutantmonsters.tracker.option.0.1": "Destroy blocks: ON",
+  "gui.mutantmonsters.tracker.option.1.0": "Show name: OFF",
+  "gui.mutantmonsters.tracker.option.1.1": "Show name: ON",
+  "gui.mutantmonsters.tracker.option.2.0": "Ride on shoulder: OFF",
+  "gui.mutantmonsters.tracker.option.2.1": "Ride on shoulder: ON"
 }
-
-

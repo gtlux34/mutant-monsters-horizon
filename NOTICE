@@ -1,5 +1,5 @@
-Mutant Monsters Horizon is an unofficial port.
+Mutant Monsters Horizon is an unofficial development port.
 Original source: https://github.com/Fuzss/mutant-monsters/tree/5e5c1aec8cc9cf83626264272661fdb3ba23da3b
 Original authors: shcott21, Chumbanotz, Fuzs, tdstress.
-Code adaptation of MutantZombieModel.java and MutantZombieRenderer.java: AGPL-3.0-or-later.
-Original assets remain copyrighted and are not part of this project or public distribution. The test client uses the independently acquired original JAR via the Horizon external resource manifest.
+The Rust adaptations and original-code-derived behavior are licensed AGPL-3.0-or-later; see LICENSE and source attribution.
+The separately copyrighted original assets are not part of the public source or distributed package. Horizon's manifest references the independently acquired original JAR by SHA512; no protected art or audio is bundled.

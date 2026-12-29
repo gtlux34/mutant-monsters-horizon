@@ -1,0 +1,7 @@
+{
+  "template": "minecraft:stick",
+  "components": {
+    "minecraft:item_model": "mutantmonsters:creeper_minion_tracker"
+  },
+  "max_stack_size": 1
+}

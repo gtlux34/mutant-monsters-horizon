@@ -3,6 +3,7 @@
   "components": {
     "minecraft:entity_data": {
       "id": "mutantmonsters:mutant_zombie"
-    }
+    },
+    "minecraft:item_model": "mutantmonsters:mutant_zombie_spawn_egg"
   }
 }

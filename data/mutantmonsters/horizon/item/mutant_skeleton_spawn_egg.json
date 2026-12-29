@@ -1,0 +1,9 @@
+{
+  "template": "minecraft:skeleton_spawn_egg",
+  "components": {
+    "minecraft:entity_data": {
+      "id": "mutantmonsters:mutant_skeleton"
+    },
+    "minecraft:item_model": "mutantmonsters:mutant_skeleton_spawn_egg"
+  }
+}

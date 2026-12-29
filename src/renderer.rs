@@ -7,6 +7,8 @@ use std::{f32::consts::PI, sync::OnceLock};
 
 pub struct ZombieRenderer;
 static MODEL: OnceLock<ModelPart> = OnceLock::new();
+static CACHE:crate::kept_geometry::Cache=crate::kept_geometry::Cache::new();
+pub fn prepare_kept(h:&mut dyn ClientHost){if h.local_player().is_some(){CACHE.initialize(h,"mutantmonsters:kept_zombie",MODEL.get_or_init(model));}}
 const SPRITE: &str = "mutantmonsters:entity/mutant_zombie";
 
 fn model() -> ModelPart {
@@ -97,7 +99,7 @@ fn apply_throw(root:&mut ModelPart,t:f32,hit:Option<f32>,finish:Option<f32>){
 }
 impl EntityRenderer for ZombieRenderer {
     fn submit(&self,entity:&EntityRenderState,draw:&mut dyn BlockEntityDrawContext)->Result<(),String>{
-        let mut model=MODEL.get_or_init(model).clone();
+        let base=MODEL.get_or_init(model);let mut model=CACHE.pose(base);
         let Some(s)=entity.living.as_ref() else{return Err("Missing living state".into())};
         let (amount,angle)=if s.pose==Pose::Dying{crate::animation_sync::visual(entity.id,entity.partial)}else{(0.,0.)};
         let roar=crate::animation_sync::roar_elapsed(entity.id,entity.partial);
@@ -112,7 +114,7 @@ impl EntityRenderer for ZombieRenderer {
         let scale=s.scale*1.3;
         draw.scale([scale,-scale,-scale]);
         draw.translate([0.,-1.501,0.]);
-        if !draw.model_part(&model,SPRITE,0xFFFFFF) { return Err("Original mutant zombie sprite missing".into()); }
+        if !CACHE.draw(draw,base,&model,SPRITE,0xFFFFFF) { return Err("Original mutant zombie sprite missing".into()); }
         Ok(())
     }
 }
@@ -124,3 +126,4 @@ mod tests {
 
 
 
+#[cfg(test)]mod cache_tests{use super::*;#[test]fn geometry_vs_pose_payload_proxy(){let base=model();let full=serde_json::to_vec(&base).unwrap().len();let pose=CACHE.pose(&base);let only=serde_json::to_vec(&pose).unwrap().len();assert_eq!(base.part_count(),pose.part_count());assert!(only<full);println!("Zombie model JSON={full} bytes; shape-free pose tree JSON={only} bytes; {} parts, raw pose fields {} bytes",base.part_count(),base.part_count()*41);}}

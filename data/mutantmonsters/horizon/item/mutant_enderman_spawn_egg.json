@@ -1,0 +1,9 @@
+{
+  "template": "minecraft:enderman_spawn_egg",
+  "components": {
+    "minecraft:entity_data": {
+      "id": "mutantmonsters:mutant_enderman"
+    },
+    "minecraft:item_model": "mutantmonsters:mutant_enderman_spawn_egg"
+  }
+}

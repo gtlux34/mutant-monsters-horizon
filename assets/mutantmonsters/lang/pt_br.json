@@ -34,7 +34,21 @@
   "item.mutantmonsters.endersoul_hand": "Mao Endersoul",
   "entity.mutantmonsters.endersoul_fragment": "Fragmento Endersoul",
   "entity.mutantmonsters.endersoul_clone": "Clone Endersoul",
-  "entity.mutantmonsters.throwable_block": "Bloco Arremessado"
+  "entity.mutantmonsters.throwable_block": "Bloco Arremessado",
+  "item.mutantmonsters.chemical_x": "Químico X",
+  "entity.mutantmonsters.skull_spirit": "Espírito",
+  "item.mutantmonsters.creeper_shard": "Fragmento de Creeper",
+  "item.mutantmonsters.creeper_minion_spawn_egg": "Ovo gerador de Lacaio Creeper",
+  "item.mutantmonsters.mutant_creeper_spawn_egg": "Ovo gerador de Creeper Mutante",
+  "item.mutantmonsters.mutant_enderman_spawn_egg": "Ovo gerador de Enderman Mutante",
+  "item.mutantmonsters.mutant_skeleton_spawn_egg": "Ovo gerador de Esqueleto Mutante",
+  "item.mutantmonsters.mutant_snow_golem_spawn_egg": "Ovo gerador de Golem de Neve Mutante",
+  "item.mutantmonsters.spider_pig_spawn_egg": "Ovo gerador de Porco-Aranha",
+  "item.mutantmonsters.creeper_minion_tracker": "Rastreador de Creeper Servo",
+  "gui.mutantmonsters.tracker.option.0.0": "Destrói blocos: NÃO",
+  "gui.mutantmonsters.tracker.option.0.1": "Destrói blocos: SIM",
+  "gui.mutantmonsters.tracker.option.1.0": "Exibe nome: NÃO",
+  "gui.mutantmonsters.tracker.option.1.1": "Exibe nome: SIM",
+  "gui.mutantmonsters.tracker.option.2.0": "Anda no ombro: NÃO",
+  "gui.mutantmonsters.tracker.option.2.1": "Anda no ombro: SIM"
 }
-
-

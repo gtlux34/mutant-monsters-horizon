@@ -1,0 +1,28 @@
+//! Rewards matching upstream Enemy.XP_REWARD_HUGE and charged-creeper loot delegation.
+use mod_api::*;
+const SKULL_USED:&str="mm_horizon_minion_dropped_skulls";
+const BOSS_CHARGED:&str="mm_horizon_creeper_charged";
+fn base_xp(kind:&str)->Option<i32>{match kind{"mutantmonsters:mutant_zombie"|"mutantmonsters:mutant_creeper"|"mutantmonsters:mutant_skeleton"=>Some(20),"mutantmonsters:mutant_enderman"=>Some(50),_=>None}}
+pub fn xp(e:&mut LivingExperienceDropEvent)->Flow{if e.original>0&&e.amount==e.original{if let Some(v)=base_xp(e.kind){e.amount=v;}}Flow::Continue}
+fn charged_table(kind:&str,tags:&[String])->Option<(&'static str,bool)>{match kind{"mutantmonsters:mutant_creeper" if tags.iter().any(|s|s==BOSS_CHARGED)=>Some(("mutantmonsters:charged_mutant_creeper/root",false)),crate::minion_bridge::KIND if tags.iter().any(|s|s==crate::minion_bridge::CHARGED)&&!tags.iter().any(|s|s==SKULL_USED)=>Some(("mutantmonsters:charged_creeper_minion/root",true)),_=>None}}
+pub fn drops(h:&mut dyn ServerHost,e:&mut LivingDropsEvent)->Flow{
+ if e.source.causing<=0{return Flow::Continue;}let Some(attacker)=h.entity(e.source.causing as u32)else{return Flow::Continue;};let kind=attacker.kind(h).map(|k|k.id(h)).unwrap_or_default();if !matches!(kind.as_str(),"mutantmonsters:mutant_creeper"|crate::minion_bridge::KIND){return Flow::Continue;}let tags=attacker.tags(h).unwrap_or_default();let Some((table,once))=charged_table(&kind,&tags)else{return Flow::Continue;};let Some(victim)=h.entity(e.entity)else{return Flow::Continue;};if victim==attacker{return Flow::Continue;}let(Some(l),Some(pos))=(victim.level(h),victim.position(h))else{return Flow::Continue;};if attacker.level(h)!=Some(l)||matches!(l.game_rule(h,"minecraft:mob_drops").ok().flatten(),Some(GameRuleValue::Bool(false))){return Flow::Continue;}
+ let direct=(e.source.direct>0).then(||h.entity(e.source.direct as u32)).flatten();if let Ok(stacks)=victim.roll_death_loot(h,e.source.damage_type,direct,Some(attacker),None,Some(table),None){if once{attacker.add_tag(h,SKULL_USED);}for stack in stacks{e.drops.push(ItemDrop::new(stack,pos,[0.,0.2,0.],10));}}Flow::Continue
+}
+#[cfg(test)]mod tests{use super::*;#[test]fn original_xp_values(){assert_eq!(base_xp("mutantmonsters:mutant_creeper"),Some(20));assert_eq!(base_xp("mutantmonsters:mutant_zombie"),Some(20));assert_eq!(base_xp("mutantmonsters:mutant_skeleton"),Some(20));assert_eq!(base_xp("mutantmonsters:mutant_enderman"),Some(50));assert_eq!(base_xp("minecraft:zombie"),None);}#[test]fn minion_only_one_charged_loot_roll(){assert!(charged_table(crate::minion_bridge::KIND,&[crate::minion_bridge::CHARGED.into()]).unwrap().1);assert!(charged_table(crate::minion_bridge::KIND,&[crate::minion_bridge::CHARGED.into(),SKULL_USED.into()]).is_none());assert!(charged_table("mutantmonsters:mutant_creeper",&[BOSS_CHARGED.into()]).is_some());assert!(charged_table("mutantmonsters:mutant_creeper",&[]).is_none());}}
+
+// Keep player credit for delayed-death mobs even when the final source is environmental.
+const RECENT:&str="mm_recent_player_";
+fn pending()->&'static std::sync::Mutex<Vec<(u32,u32)>>{static H:std::sync::OnceLock<std::sync::Mutex<Vec<(u32,u32)>>>=std::sync::OnceLock::new();H.get_or_init(Default::default)}
+fn delayed(k:&str)->bool{matches!(k,"mutantmonsters:mutant_creeper"|"mutantmonsters:mutant_enderman"|"mutantmonsters:mutant_zombie")}
+pub fn record(e:&LivingDamagePostEvent){if delayed(e.kind)&&e.source.causing>0&&e.container.health_damage()>0.{let mut q=pending().lock().unwrap();if q.len()<128{q.push((e.entity as u32,e.source.causing as u32));}}}
+fn time(h:&dyn ServerHost,e:EntityRef)->Option<i64>{e.level(h)?.game_time(h)}
+fn parse_tag(s:&str)->Option<(u128,i64)>{let (u,t)=s.strip_prefix(RECENT)?.split_once('_')?;Some((u128::from_str_radix(u,16).ok()?,t.parse().ok()?))}
+fn set(h:&mut dyn ServerHost,e:EntityRef,u:u128,deadline:i64){let new=format!("{RECENT}{u:032x}_{deadline}");let tags=e.tags(h).unwrap_or_default();if e.add_tag(h,&new)||tags.contains(&new){for t in tags{if t.starts_with(RECENT)&&t!=new{e.remove_tag(h,&t);}}}}
+fn player_from(h:&dyn ServerHost,id:u32)->Option<u128>{let e=h.entity(id)?;let u=e.known_uuid(h)?;h.player(u).map(|_|u)}
+fn credit_hit(h:&mut dyn ServerHost,victim:u32,attacker:u32){let(Some(e),Some(u))=(h.entity(victim),player_from(h,attacker))else{return;};if let Some(t)=time(h,e){set(h,e,u,t.saturating_add(100));}}
+pub fn tick(h:&mut dyn ServerHost){let q=std::mem::take(&mut*pending().lock().unwrap());for(v,a)in q{credit_hit(h,v,a);}}
+pub fn clear_credit(){pending().lock().unwrap().clear();}
+pub fn credit(h:&mut dyn ServerHost,e:EntityRef,causing:i32)->Option<u128>{let q={let mut q=pending().lock().unwrap();let mut mine=vec![];q.retain(|&(v,a)|{if v==e.id(){mine.push(a);false}else{true}});mine};for a in q{credit_hit(h,e.id(),a);}if causing>0{if let Some(u)=player_from(h,causing as u32){if let Some(t)=time(h,e){set(h,e,u,t.saturating_add(100));}return Some(u);}}let t=time(h,e)?;e.tags(h)?.iter().filter_map(|s|parse_tag(s)).filter(|(_,d)|*d>=t).max_by_key(|(_,d)|*d).map(|(u,_)|u)}
+pub fn extend(h:&mut dyn ServerHost,e:EntityRef,ticks:i64){let Some(now)=time(h,e)else{return;};if let Some((u,t))=e.tags(h).unwrap_or_default().iter().filter_map(|v|parse_tag(v)).filter(|(_,t)|*t>=now).max_by_key(|(_,t)|*t){set(h,e,u,t.saturating_add(ticks));}}
+#[cfg(test)]mod memory_tests{use super::*;#[test]fn parses_exact_uuid_and_deadline(){let u=0x1234u128;assert_eq!(parse_tag(&format!("{RECENT}{u:032x}_1200")),Some((u,1200)));assert_eq!(parse_tag("mm_recent_player_bogus_1"),None);assert_eq!(parse_tag("mm_horizon_other"),None);}}

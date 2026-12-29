@@ -1,0 +1,9 @@
+{
+  "template": "minecraft:pig_spawn_egg",
+  "components": {
+    "minecraft:entity_data": {
+      "id": "mutantmonsters:spider_pig"
+    },
+    "minecraft:item_model": "mutantmonsters:spider_pig_spawn_egg"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "template": "minecraft:creeper_spawn_egg",
+  "components": {
+    "minecraft:entity_data": {
+      "id": "mutantmonsters:creeper_minion"
+    },
+    "minecraft:item_model": "mutantmonsters:creeper_minion_spawn_egg"
+  }
+}

@@ -1,13 +1,13 @@
 {
   "entity.mutantmonsters.spider_pig": "Spider Pig",
   "entity.mutantmonsters.mutant_snow_golem": "Mutant Snow Golem",
-  "entity.mutantmonsters.mutant_zombie": "Mutant Zombie (prototype)",
-  "item.mutantmonsters.mutant_zombie_spawn_egg": "Mutant Zombie Spawn Egg (prototype)",
-  "entity.mutantmonsters.mutant_creeper": "Mutant Creeper (prototype)",
-  "item.mutantmonsters.hulk_hammer": "Hulk Hammer (prototype)",
-  "entity.mutantmonsters.creeper_minion": "Creeper Minion (prototype)",
-  "entity.mutantmonsters.creeper_minion_egg": "Creeper Minion Egg (prototype)",
-  "entity.mutantmonsters.mutant_skeleton": "Mutant Skeleton (prototype)",
+  "entity.mutantmonsters.mutant_zombie": "Mutant Zombie",
+  "item.mutantmonsters.mutant_zombie_spawn_egg": "Mutant Zombie Spawn Egg",
+  "entity.mutantmonsters.mutant_creeper": "Mutant Creeper",
+  "item.mutantmonsters.hulk_hammer": "Hulk Hammer",
+  "entity.mutantmonsters.creeper_minion": "Creeper Minion",
+  "entity.mutantmonsters.creeper_minion_egg": "Creeper Minion Egg",
+  "entity.mutantmonsters.mutant_skeleton": "Mutant Skeleton",
   "entity.mutantmonsters.body_part_pelvis": "Mutant Skeleton Body Part",
   "entity.mutantmonsters.body_part_rib_left": "Mutant Skeleton Body Part",
   "entity.mutantmonsters.body_part_rib_right": "Mutant Skeleton Body Part",
@@ -30,7 +30,7 @@
   "item.mutantmonsters.mutant_skeleton_chestplate": "Mutant Skeleton chestplate",
   "item.mutantmonsters.mutant_skeleton_leggings": "Mutant Skeleton leggings",
   "item.mutantmonsters.mutant_skeleton_boots": "Mutant Skeleton boots",
-  "entity.mutantmonsters.mutant_enderman": "Mutant Enderman (prototype)",
+  "entity.mutantmonsters.mutant_enderman": "Mutant Enderman",
   "item.mutantmonsters.endersoul_hand": "Endersoul Hand",
   "entity.mutantmonsters.endersoul_fragment": "Endersoul Fragment",
   "entity.mutantmonsters.endersoul_clone": "Endersoul Clone",
@@ -50,5 +50,7 @@
   "gui.mutantmonsters.tracker.option.1.0": "Show name: OFF",
   "gui.mutantmonsters.tracker.option.1.1": "Show name: ON",
   "gui.mutantmonsters.tracker.option.2.0": "Ride on shoulder: OFF",
-  "gui.mutantmonsters.tracker.option.2.1": "Ride on shoulder: ON"
+  "gui.mutantmonsters.tracker.option.2.1": "Ride on shoulder: ON",
+  "itemGroup.mutantmonsters.monsters": "Mutant Monsters",
+  "entity.mutantmonsters.chemical_x_bottle": "Chemical X Bottle"
 }

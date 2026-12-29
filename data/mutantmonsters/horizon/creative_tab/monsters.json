@@ -1,0 +1,28 @@
+{
+  "title": "itemGroup.mutantmonsters.monsters",
+  "icon": "mutantmonsters:chemical_x",
+  "items": [
+    "mutantmonsters:mutant_zombie_spawn_egg",
+    "mutantmonsters:mutant_creeper_spawn_egg",
+    "mutantmonsters:mutant_skeleton_spawn_egg",
+    "mutantmonsters:mutant_enderman_spawn_egg",
+    "mutantmonsters:mutant_snow_golem_spawn_egg",
+    "mutantmonsters:spider_pig_spawn_egg",
+    "mutantmonsters:creeper_minion_spawn_egg",
+    "mutantmonsters:chemical_x",
+    "mutantmonsters:hulk_hammer",
+    "mutantmonsters:endersoul_hand",
+    "mutantmonsters:creeper_shard",
+    "mutantmonsters:creeper_minion_tracker",
+    "mutantmonsters:mutant_skeleton_skull",
+    "mutantmonsters:mutant_skeleton_shoulder_pad",
+    "mutantmonsters:mutant_skeleton_limb",
+    "mutantmonsters:mutant_skeleton_rib",
+    "mutantmonsters:mutant_skeleton_pelvis",
+    "mutantmonsters:mutant_skeleton_arms",
+    "mutantmonsters:mutant_skeleton_rib_cage",
+    "mutantmonsters:mutant_skeleton_chestplate",
+    "mutantmonsters:mutant_skeleton_leggings",
+    "mutantmonsters:mutant_skeleton_boots"
+  ]
+}

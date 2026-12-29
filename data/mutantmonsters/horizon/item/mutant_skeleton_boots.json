@@ -1,0 +1,46 @@
+{
+  "rarity": "uncommon",
+  "template": "minecraft:iron_boots",
+  "max_stack_size": 1,
+  "components": {
+    "minecraft:damage": 0,
+    "minecraft:repairable": {
+      "items": "#mutantmonsters:repairs_skeleton_armor"
+    },
+    "minecraft:equippable": {
+      "swappable": true,
+      "damage_on_hurt": true,
+      "equip_sound": "minecraft:item.armor.equip_iron",
+      "asset_id": "mutantmonsters:mutant_skeleton",
+      "slot": "feet"
+    },
+    "minecraft:attribute_modifiers": [
+      {
+        "slot": "feet",
+        "type": "minecraft:armor",
+        "amount": 2,
+        "id": "minecraft:armor.feet",
+        "operation": "add_value"
+      },
+      {
+        "slot": "feet",
+        "type": "minecraft:jump_strength",
+        "amount": 0.2,
+        "id": "mutantmonsters:skeleton_boots_jump",
+        "operation": "add_value"
+      },
+      {
+        "slot": "feet",
+        "type": "minecraft:safe_fall_distance",
+        "amount": 2,
+        "id": "mutantmonsters:skeleton_boots_fall",
+        "operation": "add_value"
+      }
+    ],
+    "minecraft:enchantable": {
+      "value": 9
+    },
+    "minecraft:item_model": "mutantmonsters:mutant_skeleton_boots",
+    "minecraft:max_damage": 195
+  }
+}

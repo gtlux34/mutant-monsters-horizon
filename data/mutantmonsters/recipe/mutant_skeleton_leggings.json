@@ -1,0 +1,15 @@
+{
+  "pattern": [
+    " P ",
+    "L L"
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "P": "mutantmonsters:mutant_skeleton_pelvis",
+    "L": "mutantmonsters:mutant_skeleton_limb"
+  },
+  "result": {
+    "id": "mutantmonsters:mutant_skeleton_leggings"
+  }
+}

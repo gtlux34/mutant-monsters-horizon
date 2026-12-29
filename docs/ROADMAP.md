@@ -1,13 +1,21 @@
 # Roadmap e limitações
 
-- [x] Base modular e registro de entidades, itens e tipos de dano.
-- [x] Zumbi Mutante: visual, ressurreições, três ataques, morte e loot.
-- [x] Martelo do Hulk: teste de drop, onda sísmica, durabilidade e cooldown.
-- [x] Creeper Mutante: modelo, ataque básico, cura por explosão e estado de raio.
-- [ ] Creeper: camada elétrica, salto com explosão, carga e minions, morte e loot.
-- [ ] Outros mutantes, respectivos itens e comportamentos.
-- [ ] Refinar efeitos de terreno, partículas, som, efeitos de impacto e transparência.
-- [ ] Compatibilidade em multiplayer dedicado e teste de desempenho com vários mutantes.
-- [ ] Aparição natural e balanceamento após concluir o comportamento.
+## Validado parcialmente em mundos de teste
+- [x] Registro e modelo dos seis mutantes.
+- [x] Zumbi: três ressurreições, ataques, morte definitiva e Hulk Hammer.
+- [x] Creeper: raio, salto, carga, explosão, ovo, minions, hatching e interação básica.
+- [x] Esqueleto: besta, projéteis, partes do corpo e armadura.
+- [x] Enderman: teleporte, tele-smash, grito, encarada, clones, quatro blocos, morte e fragmentos.
+- [x] Endersoul Hand: criação, reparo, arremesso de bloco e teleporte.
+- [x] Golem de Neve: dono, tosquia, cura por bola de neve, ataque de gelo e modificação de terreno respeitando mobGriefing.
+- [x] Spider Pig: modelo, atributos iniciais, conversão de porco, teia, aquisição de dono, comida e sela.
 
-Os testes unitários estão nos módulos Rust. Os testes locais de desenvolvimento usam exclusivamente mundos descartáveis. Não há garantia de compatibilidade com mundos reais neste estágio.
+## Pendente
+- [ ] Spider Pig: montar/controlar, escalada, carga, reprodução, persistência, conversão da aranha e camada de sela.
+- [ ] Chemical X: item, criação e transformação dos mobs.
+- [ ] Refinar sincronização de animações, efeitos, shaders, sons e fidelidade de ataques.
+- [ ] Renderização 3D original da Mão Endersoul.
+- [ ] Aparição natural, balanceamento, drops e persistência de todas as entidades.
+- [ ] Testes em multiplayer dedicado, desempenho e regressão em mundo de produção.
+
+O código usa adaptadores de entidades quando uma espécie-base não está disponível na API atual. Os recursos externos mantêm a licença original. A prévia não garante paridade integral nem segurança para saves importantes.

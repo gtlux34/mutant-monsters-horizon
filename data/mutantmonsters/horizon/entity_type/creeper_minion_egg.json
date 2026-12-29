@@ -1,0 +1,1 @@
+{"template":"minecraft:villager","attributes":{"minecraft:max_health":8,"minecraft:movement_speed":0,"minecraft:knockback_resistance":1},"width":0.5625,"height":0.84375,"shadow_radius":0.3,"allowed_in_peaceful":true,"sounds":{"ambient":"minecraft:intentionally_empty","hurt":"minecraft:block.wood.hit","death":"minecraft:block.wood.break"}}

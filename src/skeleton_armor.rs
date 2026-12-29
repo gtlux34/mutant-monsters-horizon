@@ -1,0 +1,7 @@
+//! The skull is an armor/block item upstream (no equipment texture helmet layer).
+//! Use the posed humanoid head and the original local sprite for its worn 3D model.
+use mod_api::*;use std::sync::OnceLock;
+static HELMET:OnceLock<ModelPart>=OnceLock::new();
+fn model()->ModelPart{let mut m=MeshDefinition::new();let r=m.root();let head=m.add_or_replace_child(r,"head",CubeListBuilder::create().tex_offs(0,0).add_box_with([-4.,-8.,-4.],[8.,8.,8.],CubeDeformation::new(0.7)),PartPose::offset(0.,0.,0.));m.add_or_replace_child(head,"jaw",CubeListBuilder::create().tex_offs(72,0).add_box_with([-4.,-3.,-8.],[8.,3.,8.],CubeDeformation::new(0.7)),PartPose::offset_and_rotation(0.,-0.2,3.5,std::f32::consts::PI/32.,0.,0.));LayerDefinition::create(m,128,128).bake_root()}
+pub fn render(h:&dyn ClientHost,ev:&mut RenderPlayerPostEvent<'_>){let Some(e)=h.entity(ev.player.id)else{return;};let Some(l)=h.living(e)else{return;};if !l.equipment(h,EquipmentSlot::Head).map(|s|s.item().id(h)=="mutantmonsters:mutant_skeleton_skull").unwrap_or(false){return;}let Some(head)=ev.parts.and_then(|p|p.get(HumanoidPart::Head))else{return;};let mut m=HELMET.get_or_init(model).clone();if let Some(p)=m.get_child_mut("head"){p.load_pose(head.pose);}
+ ev.draw.push();ev.draw.scale([0.9375,-0.9375,-0.9375]);ev.draw.translate([0.,-1.501,0.]);let _=ev.draw.model_part(&m,"mutantmonsters:entity/mutant_skeleton",0xFFFFFF);ev.draw.pop();}

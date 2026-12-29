@@ -1,0 +1,15 @@
+{
+  "pattern": [
+    "A",
+    "R"
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "A": "mutantmonsters:mutant_skeleton_arms",
+    "R": "mutantmonsters:mutant_skeleton_rib_cage"
+  },
+  "result": {
+    "id": "mutantmonsters:mutant_skeleton_chestplate"
+  }
+}

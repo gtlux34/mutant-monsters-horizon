@@ -1,0 +1,16 @@
+{
+  "pattern": [
+    "S S",
+    "L L",
+    "L L"
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "S": "mutantmonsters:mutant_skeleton_shoulder_pad",
+    "L": "mutantmonsters:mutant_skeleton_limb"
+  },
+  "result": {
+    "id": "mutantmonsters:mutant_skeleton_arms"
+  }
+}

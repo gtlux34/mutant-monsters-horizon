@@ -1,0 +1,7 @@
+{
+  "template": "minecraft:bone",
+  "max_stack_size": 64,
+  "components": {
+    "minecraft:item_model": "mutantmonsters:mutant_skeleton_arms"
+  }
+}

@@ -11,5 +11,10 @@
   "allowed_in_peaceful": false,
   "width": 1.99,
   "height": 2.8,
-  "shadow_radius": 1.5
+  "shadow_radius": 1.5,
+  "sounds": {
+    "hurt": "mutantmonsters:entity.mutant_creeper.hurt",
+    "death": "mutantmonsters:entity.mutant_creeper.death",
+    "ambient": "mutantmonsters:entity.mutant_creeper.ambient"
+  }
 }

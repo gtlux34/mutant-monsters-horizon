@@ -1,0 +1,7 @@
+{
+  "template": "minecraft:bone",
+  "components": {
+    "minecraft:item_model": "mutantmonsters:mutant_skeleton_rib"
+  },
+  "max_stack_size": 64
+}

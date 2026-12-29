@@ -1,0 +1,46 @@
+{
+  "rarity": "uncommon",
+  "template": "minecraft:iron_leggings",
+  "max_stack_size": 1,
+  "components": {
+    "minecraft:damage": 0,
+    "minecraft:repairable": {
+      "items": "#mutantmonsters:repairs_skeleton_armor"
+    },
+    "minecraft:equippable": {
+      "swappable": true,
+      "damage_on_hurt": true,
+      "equip_sound": "minecraft:item.armor.equip_iron",
+      "asset_id": "mutantmonsters:mutant_skeleton",
+      "slot": "legs"
+    },
+    "minecraft:attribute_modifiers": [
+      {
+        "slot": "legs",
+        "type": "minecraft:armor",
+        "amount": 5,
+        "id": "minecraft:armor.legs",
+        "operation": "add_value"
+      },
+      {
+        "slot": "legs",
+        "type": "minecraft:movement_speed",
+        "amount": 0.4,
+        "id": "mutantmonsters:skeleton_legs_speed",
+        "operation": "add_multiplied_total"
+      },
+      {
+        "slot": "legs",
+        "type": "minecraft:step_height",
+        "amount": 0.5,
+        "id": "mutantmonsters:skeleton_legs_step",
+        "operation": "add_value"
+      }
+    ],
+    "minecraft:enchantable": {
+      "value": 9
+    },
+    "minecraft:item_model": "mutantmonsters:mutant_skeleton_leggings",
+    "minecraft:max_damage": 225
+  }
+}

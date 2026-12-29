@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "mutantmonsters:mutant_creeper_blast",
+      "required": false
+    },
+    {
+      "id": "mutantmonsters:creeper_minion_blast",
+      "required": false
+    }
+  ]
+}

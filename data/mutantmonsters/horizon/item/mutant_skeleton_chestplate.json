@@ -1,0 +1,32 @@
+{
+  "rarity": "uncommon",
+  "template": "minecraft:iron_chestplate",
+  "max_stack_size": 1,
+  "components": {
+    "minecraft:damage": 0,
+    "minecraft:repairable": {
+      "items": "#mutantmonsters:repairs_skeleton_armor"
+    },
+    "minecraft:equippable": {
+      "swappable": true,
+      "damage_on_hurt": true,
+      "equip_sound": "minecraft:item.armor.equip_iron",
+      "asset_id": "mutantmonsters:mutant_skeleton",
+      "slot": "chest"
+    },
+    "minecraft:attribute_modifiers": [
+      {
+        "slot": "chest",
+        "type": "minecraft:armor",
+        "amount": 6,
+        "id": "minecraft:armor.chest",
+        "operation": "add_value"
+      }
+    ],
+    "minecraft:enchantable": {
+      "value": 9
+    },
+    "minecraft:item_model": "mutantmonsters:mutant_skeleton_chestplate",
+    "minecraft:max_damage": 240
+  }
+}

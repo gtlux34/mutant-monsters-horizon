@@ -4,7 +4,7 @@ use std::{f32::consts::PI,sync::OnceLock};
 pub struct SnowGolemRenderer;
 pub const KIND:&str="mutantmonsters:mutant_snow_golem";
 static BODY:OnceLock<ModelPart>=OnceLock::new();
-static PUMPKIN:OnceLock<ModelPart>=OnceLock::new();
+static PUMPKIN:OnceLock<Option<ModelPart>>=OnceLock::new();
 fn build(head_only:bool)->ModelPart{
  let mut m=MeshDefinition::new();let r=m.root();
  let p=m.add_or_replace_child(r,"pelvis",CubeListBuilder::create(),PartPose::offset(0.,13.5,5.));
@@ -26,14 +26,33 @@ fn build(head_only:bool)->ModelPart{
  let(mut w,mut h)=(128,64);if head_only{w=64;h=32;}
  LayerDefinition::create(m,w,h).bake_root()
 }
-fn pose(m:&mut ModelPart,e:&EntityRenderState){
- let Some(l)=e.living.as_ref()else{return;};let (_,t)=crate::snow_golem::read(e.id);let t=if t==0{0.}else{t as f32+e.partial};let w=(l.walk_animation_pos*0.45).sin()*l.walk_animation_speed*if t>0.{1.-(t/4.).clamp(0.,1.)}else{1.};let b=(e.age*0.11).sin();
+fn pose(m:&mut ModelPart,e:&EntityRenderState,t:u8){
+ let Some(l)=e.living.as_ref()else{return;};let t=if t==0{0.}else{t as f32+e.partial};let w=(l.walk_animation_pos*0.45).sin()*l.walk_animation_speed*if t>0.{1.-(t/4.).clamp(0.,1.)}else{1.};let b=(e.age*0.11).sin();
  let Some(p)=m.get_child_mut("pelvis")else{return;};p.y+=w.abs()*1.5;
- for(side,s,phase)in [("right",-1.,0.),("left",1.,2.*PI)]{if let Some(leg)=p.get_child_mut(&format!("{side}_leg")){leg.x_rot+=(((l.walk_animation_pos-0.5+phase)*0.45).cos()+0.5)*l.walk_animation_speed*1.1;if let Some(i)=leg.get_child_mut("inner").and_then(|i|i.get_child_mut("lower")).and_then(|i|i.get_child_mut("inner")){i.x_rot-=s*w*0.2;}}}
+ for(name,s,phase)in [("right_leg",-1.,0.),("left_leg",1.,2.*PI)]{if let Some(leg)=p.get_child_mut(name){leg.x_rot+=(((l.walk_animation_pos-0.5+phase)*0.45).cos()+0.5)*l.walk_animation_speed*1.1;if let Some(i)=leg.get_child_mut("inner").and_then(|i|i.get_child_mut("lower")).and_then(|i|i.get_child_mut("inner")){i.x_rot-=s*w*0.2;}}}
  let Some(a)=p.get_child_mut("abdomen")else{return;};a.x_rot+=l.walk_animation_speed*0.2;
  let (abd,chest,swing,spread)=if t<=0.{(0.,0.,0.,0.)}else if t<7.{let x=(t/7.*PI/2.).sin();(-x*0.2,-x*0.4,-x*1.6,x*0.8)}else if t<10.{let x=((t-7.)/3.*PI/2.).cos();(-x*0.4+0.2,-x*0.6+0.2,-x*0.8-0.8,0.8)}else if t<14.{(0.2,0.2,-0.8,0.8)}else{let x=((t-14.)/6.*PI/2.).cos().max(0.);(x*0.2,x*0.2,-x*0.8,x*0.8)};a.x_rot+=abd;let Some(c)=a.get_child_mut("chest")else{return;};c.x_rot-=b*0.01;c.y_rot-=w*0.1;c.x_rot+=chest;
- for(side,s)in [("right",-1.),("left",1.)]{if let Some(arm)=c.get_child_mut(&format!("{side}_arm")){arm.z_rot-=s*b*0.03;arm.x_rot+=s*w*0.6+swing;arm.z_rot-=s*spread;if let Some(i)=arm.get_child_mut("inner").and_then(|i|i.get_child_mut("lower")).and_then(|i|i.get_child_mut("inner")){i.x_rot+=s*w*0.2;}}}
+ for(name,s)in [("right_arm",-1.),("left_arm",1.)]{if let Some(arm)=c.get_child_mut(name){arm.z_rot-=s*b*0.03;arm.x_rot+=s*w*0.6+swing;arm.z_rot-=s*spread;if let Some(i)=arm.get_child_mut("inner").and_then(|i|i.get_child_mut("lower")).and_then(|i|i.get_child_mut("inner")){i.x_rot+=s*w*0.2;}}}
  if let Some(h)=c.get_child_mut("head"){h.x_rot-=l.walk_animation_speed*0.2;if let Some(i)=h.get_child_mut("inner_head"){i.x_rot+=l.x_rot.to_radians()-b*0.01;i.y_rot+=l.y_rot.to_radians();}}
+}
+// Pumpkin's single visible shell uses a different UV atlas, but the same
+// animated path as the snow body. Keep only that immutable shell instead of
+// cloning and animating another full golem on every frame.
+const HEAD_PATH:[&str;5]=["pelvis","abdomen","chest","head","inner_head"];
+fn head_path(m:&ModelPart)->Option<(Vec<PartPose>,&ModelPart)>{
+ let mut path=Vec::with_capacity(HEAD_PATH.len());let mut p=m;
+ for n in HEAD_PATH{path.push(p.store_pose());p=p.get_child(n)?;}
+ Some((path,p))
+}
+fn pumpkin_template()->Option<ModelPart>{
+ let uv_model=build(true);let(_,p)=head_path(&uv_model)?;
+ let mut part=ModelPart::new(p.polygons.clone(),Vec::new(),p.initial_pose());
+ part.load_pose(p.store_pose());part.visible=p.visible;part.skip_draw=p.skip_draw;Some(part)
+}
+fn pumpkin_faces(m:&ModelPart)->Option<Vec<ModelPolygon>>{
+ let(mut path,p)=head_path(m)?;let mut outer=PUMPKIN.get_or_init(pumpkin_template).as_ref()?.clone();
+ outer.load_pose(p.store_pose());outer.visible=p.visible;outer.skip_draw=p.skip_draw;
+ let mut pf=Vec::with_capacity(outer.polygons.len());crate::skeleton_renderer::faces(&outer,&mut path,&mut pf);Some(pf)
 }
 fn draw_faces(d:&mut dyn BlockEntityDrawContext,faces:&[ModelPolygon],tex:&str,tint:u32)->Result<(),String>{for b in faces.chunks(36){let part=ModelPart::new(b.to_vec(),Vec::new(),PartPose::offset(0.,0.,0.));if !d.model_part(&part,tex,tint){return Err(format!("Missing texture {tex}"));}}Ok(())}
 // Exact upstream MutantSnowGolemHeldBlockLayer transforms, applied to animated right hand.
@@ -41,13 +60,28 @@ fn draw_faces(d:&mut dyn BlockEntityDrawContext,faces:&[ModelPolygon],tex:&str,t
 fn transform(d:&mut dyn BlockEntityDrawContext,p:PartPose){d.translate([p.x/16.,p.y/16.,p.z/16.]);d.rotate_about([0.,0.,1.],p.z_rot.to_degrees(),[0.;3]);d.rotate_about([0.,1.,0.],p.y_rot.to_degrees(),[0.;3]);d.rotate_about([1.,0.,0.],p.x_rot.to_degrees(),[0.;3]);d.scale([p.x_scale,p.y_scale,p.z_scale]);}
 fn held_ice(d:&mut dyn BlockEntityDrawContext,m:&ModelPart,time:f32){if !(0.0..7.).contains(&time)||time==0.{return;}let Some(k)=crate::snow_golem::ice()else{return;};d.push();d.translate([0.4,0.,0.]);let mut p=m;transform(d,p.store_pose());for name in ["pelvis","abdomen","chest","right_arm","inner","lower","inner"]{let Some(q)=p.get_child(name)else{d.pop();return;};p=q;transform(d,p.store_pose());}let scale=(time/7.).min(0.8);d.translate([0.,0.9,0.]);d.scale([-scale,-scale,scale]);d.translate([-0.5,-0.5,0.5]);d.rotate_about([0.,1.,0.],90.,[0.;3]);let _=d.block(k,&[]);d.pop();}
 impl EntityRenderer for SnowGolemRenderer{fn submit(&self,e:&EntityRenderState,d:&mut dyn BlockEntityDrawContext)->Result<(),String>{
- let Some(l)=e.living.as_ref()else{return Err("Missing living state".into());};let mut m=BODY.get_or_init(||build(false)).clone();pose(&mut m,e);d.rotate_about([0.,1.,0.],-l.body_rot,[0.;3]);d.scale([l.scale,-l.scale,-l.scale]);d.translate([0.,-1.501,0.]);
+ let Some(l)=e.living.as_ref()else{return Err("Missing living state".into());};let (head,t)=crate::snow_golem::read(e.id);let mut m=BODY.get_or_init(||build(false)).clone();pose(&mut m,e,t);d.rotate_about([0.,1.,0.],-l.body_rot,[0.;3]);d.scale([l.scale,-l.scale,-l.scale]);d.translate([0.,-1.501,0.]);
  let mut faces=Vec::new();crate::skeleton_renderer::faces(&m,&mut Vec::new(),&mut faces);draw_faces(d,&faces,"mutantmonsters:entity/mutant_snow_golem/mutant_snow_golem",0xFFFFFF)?;
- let (head,t)=crate::snow_golem::read(e.id);if t>0{held_ice(d,&m,t as f32+e.partial);}if !head{return Ok(());}let mut pm=PUMPKIN.get_or_init(||build(true)).clone();pose(&mut pm,e);let mut path=Vec::new();let mut p=&pm;for n in ["pelvis","abdomen","chest","head","inner_head"]{path.push(p.store_pose());let Some(next)=p.get_child(n)else{return Ok(());};p=next;}
- let mut outer=p.clone();if let Some(core)=outer.get_child_mut("head_core"){core.visible=false;}let mut pf=Vec::new();crate::skeleton_renderer::faces(&outer,&mut path,&mut pf);draw_faces(d,&pf,"mutantmonsters:entity/mutant_snow_golem/jack_o_lantern",0xFFFFFF)?;
+ if t>0{held_ice(d,&m,t as f32+e.partial);}if !head{return Ok(());}let Some(pf)=pumpkin_faces(&m)else{return Ok(());};draw_faces(d,&pf,"mutantmonsters:entity/mutant_snow_golem/jack_o_lantern",0xFFFFFF)?;
  let green=((0.8+0.05*(e.age*0.15).cos()).max(0.)*255.)as u32;let blue=((0.15+0.2*(e.age*0.1).cos()).max(0.)*255.)as u32;d.unlit(true);let _=draw_faces(d,&faces,"mutantmonsters:entity/mutant_snow_golem/glow",0xFF0000|(green<<8)|blue);d.unlit(false);Ok(())
 }}
 #[cfg(test)]mod tests{use super::*;#[test]fn head_and_four_limbs(){let m=build(false);let p=m.get_child("pelvis").unwrap();assert!(p.get_child("right_leg").is_some()&&p.get_child("left_leg").is_some());let c=p.get_child("abdomen").unwrap().get_child("chest").unwrap();assert!(c.get_child("right_arm").is_some()&&c.get_child("left_arm").is_some());assert!(c.get_child("head").unwrap().get_child("inner_head").unwrap().get_child("head_core").is_some());}}
 
 
 
+
+#[cfg(test)]mod pumpkin_optimization_tests{
+ use super::*;
+ #[test]fn optimized_pumpkin_matches_full_uv_model_faces(){
+    let mut body=build(false);let mut original_uv_model=build(true);
+    fn move_head(m:&mut ModelPart){
+       let mut p=m;
+       for(i,n)in HEAD_PATH.iter().enumerate(){p=p.get_child_mut(n).unwrap();p.x_rot+=i as f32*0.13;p.y_rot-=i as f32*0.27;p.z+=i as f32*0.5;}
+    }
+    move_head(&mut body);move_head(&mut original_uv_model);
+    let(mut path,head)=head_path(&original_uv_model).unwrap();
+    let mut outer=head.clone();outer.get_child_mut("head_core").unwrap().visible=false;
+    let mut original=Vec::new();crate::skeleton_renderer::faces(&outer,&mut path,&mut original);
+    assert!(!original.is_empty());assert_eq!(pumpkin_faces(&body).unwrap(),original);
+ }
+}

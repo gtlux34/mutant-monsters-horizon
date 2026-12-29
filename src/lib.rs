@@ -60,9 +60,10 @@ impl Hooks for MutantMonsters {
     fn entity_leave_level(&self,_:&mut dyn mod_api::ServerHost,event:&mut mod_api::EntityLeaveLevelEvent<'_>){self.slam.leave(event);self.creeper.leave(event);self.minion.leave(event);self.creeper_death.leave(event);self.eggs.leave(event);self.skeleton.leave(event);self.bones.leave(event);self.enderman.leave(event);self.ender_melee.leave(event);self.ender_special.leave(event);self.ender_clones.leave(event);self.ender_death.leave(event);self.ender_fragments.leave(event);self.ender_blocks.leave(event);self.snow.leave(event);self.pigs.leave(event);self.chemical.leave(event);}
     fn living_death(&self, host:&mut dyn mod_api::ServerHost, event:&mut mod_api::LivingDeathEvent<'_>)->mod_api::Flow {
         let re=self.eggs.death(host,event);if matches!(re,mod_api::Flow::Cancel){return re;}let rp=self.pigs.death(host,event);if matches!(rp,mod_api::Flow::Cancel){return rp;}if event.kind=="mutantmonsters:mutant_creeper"{let charged=self.creeper.is_charged(event.entity);self.creeper.stop_actions(event.entity);return self.creeper_death.death(host,event,charged);}
-        if event.kind==enderman_bridge::KIND{return self.ender_death.death(host,event);}if event.kind==skeleton_bridge::KIND{return self.skeleton.death(host,event);}
+        if event.kind==enderman_bridge::KIND{return self.ender_death.death(host,event);}if event.kind==skeleton_bridge::KIND{return mod_api::Flow::Continue;}
         self.revival.on_death(host,event)
     }
+    fn living_death_post(&self,host:&mut dyn mod_api::ServerHost,event:&mut mod_api::LivingDeathPostEvent<'_>){self.skeleton.death_post(host,event);}
     fn entity_join_level(&self, host:&mut dyn mod_api::ServerHost, event:&mut mod_api::EntityJoinLevelEvent<'_>)->mod_api::Flow {
         self.slam.join(host,event);self.creeper.join(host,event);self.minion.join(host,event);self.creeper_death.join(host,event);self.eggs.join(host,event);self.skeleton.join(host,event);self.arrows.join(host,event);self.bones.join(host,event);self.enderman.join(host,event);self.ender_melee.join(host,event);self.ender_special.join(host,event);self.ender_clones.join(host,event);self.ender_death.join(host,event);self.ender_fragments.join(host,event);self.ender_blocks.join(host,event);self.snow.join(host,event);self.pigs.join(host,event);self.chemical.join(host,event);self.revival.on_join(host,event)
     }

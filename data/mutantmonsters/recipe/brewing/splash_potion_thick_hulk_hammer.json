@@ -6,7 +6,9 @@
       "potions": "minecraft:thick"
     }
   },
-  "reagent": "mutantmonsters:hulk_hammer",
+  "reagent": {
+    "item": "mutantmonsters:hulk_hammer"
+  },
   "output": {
     "id": "mutantmonsters:chemical_x"
   }

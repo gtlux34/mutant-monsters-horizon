@@ -6,7 +6,9 @@
       "potions": "minecraft:thick"
     }
   },
-  "reagent": "mutantmonsters:creeper_shard",
+  "reagent": {
+    "item": "mutantmonsters:creeper_shard"
+  },
   "output": {
     "id": "mutantmonsters:chemical_x"
   }

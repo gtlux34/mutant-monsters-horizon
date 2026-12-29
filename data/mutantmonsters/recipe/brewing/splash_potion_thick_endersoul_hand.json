@@ -6,7 +6,9 @@
       "potions": "minecraft:thick"
     }
   },
-  "reagent": "mutantmonsters:endersoul_hand",
+  "reagent": {
+    "item": "mutantmonsters:endersoul_hand"
+  },
   "output": {
     "id": "mutantmonsters:chemical_x"
   }

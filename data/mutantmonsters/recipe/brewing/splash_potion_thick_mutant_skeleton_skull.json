@@ -6,7 +6,9 @@
       "potions": "minecraft:thick"
     }
   },
-  "reagent": "mutantmonsters:mutant_skeleton_skull",
+  "reagent": {
+    "item": "mutantmonsters:mutant_skeleton_skull"
+  },
   "output": {
     "id": "mutantmonsters:chemical_x"
   }

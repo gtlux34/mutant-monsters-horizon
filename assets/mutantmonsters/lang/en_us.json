@@ -52,5 +52,12 @@
   "gui.mutantmonsters.tracker.option.2.0": "Ride on shoulder: OFF",
   "gui.mutantmonsters.tracker.option.2.1": "Ride on shoulder: ON",
   "itemGroup.mutantmonsters.monsters": "Mutant Monsters",
-  "entity.mutantmonsters.chemical_x_bottle": "Chemical X Bottle"
+  "entity.mutantmonsters.chemical_x_bottle": "Chemical X Bottle",
+  "gui.mutantmonsters.tracker.title": "Creeper Minion",
+  "gui.mutantmonsters.tracker.health": "Health",
+  "gui.mutantmonsters.tracker.explosion": "Explosion",
+  "gui.mutantmonsters.tracker.radius": "Blast radius",
+  "gui.mutantmonsters.tracker.continuous": "Continuous",
+  "gui.mutantmonsters.tracker.once": "One time",
+  "gui.mutantmonsters.tracker.name": "Name"
 }

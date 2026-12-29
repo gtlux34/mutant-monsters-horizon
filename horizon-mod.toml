@@ -1,6 +1,6 @@
 id = "mutantmonsters"
 name = "Mutant Monsters - Horizon (development)"
-version = "0.1.0"
+version = "0.1.1-dev.3"
 description = "Unofficial development port of Mutant Monsters 26.4.2 for Horizon; gameplay and visual parity remain under validation."
 authors = ["Gt La"]
 credits = "Original Mutant Monsters: shcott21, Chumbanotz, Fuzs, tdstress"

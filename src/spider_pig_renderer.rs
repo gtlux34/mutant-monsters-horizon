@@ -2,7 +2,9 @@
 //! Six articulated legs, layered pig body and original 1.2 renderer scale.
 use mod_api::*;use std::{f32::consts::{PI,TAU},sync::OnceLock};
 pub const KIND:&str="mutantmonsters:spider_pig";pub struct SpiderPigRenderer;static BODY:OnceLock<ModelPart>=OnceLock::new();
-fn build()->ModelPart{
+static CACHE:crate::kept_geometry::Cache=crate::kept_geometry::Cache::new();
+pub fn prepare_kept(h:&mut dyn ClientHost){CACHE.initialize(h,"mutantmonsters:kept_spider_pig",BODY.get_or_init(build));}
+pub(crate) fn build()->ModelPart{
  let mut m=MeshDefinition::new();let r=m.root();
  let b=m.add_or_replace_child(r,"base",CubeListBuilder::create(),PartPose::offset(0.,14.5,-2.));
  let body=m.add_or_replace_child(b,"body",CubeListBuilder::create().tex_offs(32,0).add_box([-3.,-3.,0.],[6.,6.,10.]).tex_offs(44,16).add_box_with([-5.,-5.,-4.],[10.,8.,12.],CubeDeformation::new(-0.6)),PartPose::offset_and_rotation(0.,0.,0.,-PI/60.,0.,0.));
@@ -33,6 +35,17 @@ fn pose(m:&mut ModelPart,e:&EntityRenderState,attack:f32){
  for(side,s,front,mid)in [("right",-1.,0.3,-0.3),("left",1.,0.9,-0.9)]{for(name,phase,angle,step)in [("front",front,PI/8.,PI/12.),("mid",mid,TAU/7.,PI/8.)]{if let Some(i)=u.get_child_mut(&format!("{side}_{name}_leg")).and_then(|l|l.get_child_mut("inner")){let swing=(x+phase).sin()*speed;let lift=(x+phase+0.5).sin()*speed;i.z_rot+=s*swing*PI/6.;i.x_rot-=angle*speed;if name=="front"{i.z_rot-=s*a*PI/5.;}else{i.y_rot+=s*a*PI/2.5;}if let Some(low)=i.get_child_mut("lower"){low.z_rot-=s*(lift*PI/6.+step*speed);}}}}
 }
 fn draw(d:&mut dyn BlockEntityDrawContext,faces:&[ModelPolygon],tex:&str)->Result<(),String>{for batch in faces.chunks(36){let part=ModelPart::new(batch.to_vec(),Vec::new(),PartPose::offset(0.,0.,0.));if !d.model_part(&part,tex,0xFFFFFF){return Err(format!("Missing {tex}"));}}Ok(())}
-impl EntityRenderer for SpiderPigRenderer{fn submit(&self,e:&EntityRenderState,d:&mut dyn BlockEntityDrawContext)->Result<(),String>{let Some(l)=e.living.as_ref()else{return Err("Missing spider pig state".into());};let mut m=BODY.get_or_init(build).clone();let(saddle,attack)=crate::spider_pig::read(e.id);pose(&mut m,e,attack);d.rotate_about([0.,1.,0.],-l.body_rot,[0.;3]);let scale=1.2*l.scale*if l.is_baby{0.5}else{1.};d.scale([scale,-scale,-scale]);d.translate([0.,-1.501,0.]);let mut faces=Vec::new();crate::skeleton_renderer::faces(&m,&mut Vec::new(),&mut faces);draw(d,&faces,"mutantmonsters:entity/spider_pig")?;if saddle{let _=draw(d,&faces,"mutantmonsters:entity/equipment/spider_pig_saddle/saddle");}Ok(())}}
+impl EntityRenderer for SpiderPigRenderer{
+ fn submit(&self,e:&EntityRenderState,d:&mut dyn BlockEntityDrawContext)->Result<(),String>{
+  let Some(l)=e.living.as_ref()else{return Err("Missing spider pig state".into());};
+  let base=BODY.get_or_init(build);let mut m=CACHE.pose(base);let(saddle,attack)=crate::spider_pig::read(e.id);pose(&mut m,e,attack);
+  d.rotate_about([0.,1.,0.],-l.body_rot,[0.;3]);let scale=1.2*l.scale*if l.is_baby{0.5}else{1.};d.scale([scale,-scale,-scale]);d.translate([0.,-1.501,0.]);
+  let tex="mutantmonsters:entity/spider_pig";let mut flat=None;
+  let make_flat=||{let mut f=Vec::new();crate::skeleton_renderer::faces_from(base,&m,&[],&mut f);f};
+  if !CACHE.try_draw(d,&m,tex,0xFFFFFF){draw(d,flat.get_or_insert_with(make_flat),tex)?;}
+  if saddle{let tex="mutantmonsters:entity/equipment/spider_pig_saddle/saddle";if !CACHE.try_draw(d,&m,tex,0xFFFFFF){let _=draw(d,flat.get_or_insert_with(make_flat),tex);}}
+  Ok(())
+ }
+}
 #[cfg(test)]mod tests{use super::*;#[test]fn six_legs_and_pig_head(){let model=build();let body=model.get_child("base").unwrap().get_child("body").unwrap();let upper=body.get_child("upper_body").unwrap();for side in ["left","right"]{assert!(body.get_child(&format!("{side}_hind_leg")).unwrap().get_child("lower").is_some());for k in ["front","mid"]{assert!(upper.get_child(&format!("{side}_{k}_leg")).unwrap().get_child("inner").unwrap().get_child("lower").is_some());}}assert!(upper.get_child("head").unwrap().get_child("inner_head").unwrap().get_child("nose").is_some());}}
 

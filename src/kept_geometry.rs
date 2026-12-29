@@ -7,8 +7,14 @@ impl Cache{
  pub const fn new()->Self{Self{handle:OnceLock::new(),pose:OnceLock::new()}}
  pub fn initialize(&self,h:&mut dyn ClientHost,id:&str,base:&ModelPart){if self.handle.get().is_some()||h.local_player().is_none(){return;}self.handle.get_or_init(||Identifier::parse(id).ok().and_then(|i|h.keep_model(&i,base).ok()));}
  pub fn pose(&self,base:&ModelPart)->ModelPart{self.pose.get_or_init(||pose_tree(base)).clone()}
+ // No model_part fallback here: callers that used flattened faces must preserve their own
+ // fallback (deep JSON trees may be refused by this SDK).
+ pub fn try_draw(&self,d:&mut dyn BlockEntityDrawContext,posed:&ModelPart,sprite:&str,tint:u32)->bool{
+  if let Some(handle)=self.handle.get().copied().flatten(){let mut overrides=Vec::with_capacity(handle.parts as usize);collect(posed,&mut overrides);return overrides.len()==handle.parts as usize&&d.kept_model(handle,&overrides,sprite,tint);}
+  false
+ }
  pub fn draw(&self,d:&mut dyn BlockEntityDrawContext,base:&ModelPart,posed:&ModelPart,sprite:&str,tint:u32)->bool{
-  if let Some(handle)=self.handle.get().copied().flatten(){let mut overrides=Vec::with_capacity(handle.parts as usize);collect(posed,&mut overrides);if overrides.len()==handle.parts as usize&&d.kept_model(handle,&overrides,sprite,tint){return true;}}
+  if self.try_draw(d,posed,sprite,tint){return true;}
   let mut full=base.clone();if copy_pose(&mut full,posed){d.model_part(&full,sprite,tint)}else{false}
  }
 }

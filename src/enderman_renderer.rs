@@ -4,7 +4,9 @@ use mod_api::*;
 use std::{sync::OnceLock,f32::consts::PI};
 pub struct EndermanRenderer;
 static MODEL:OnceLock<ModelPart>=OnceLock::new();
-fn build()->ModelPart{
+static CACHE:crate::kept_geometry::Cache=crate::kept_geometry::Cache::new();
+pub fn prepare_kept(h:&mut dyn ClientHost){CACHE.initialize(h,"mutantmonsters:kept_enderman",MODEL.get_or_init(build));}
+pub(crate) fn build()->ModelPart{
  let mut m=MeshDefinition::new();let r=m.root();
  let p=m.add_or_replace_child(r,"pelvis",CubeListBuilder::create(),PartPose::offset(0.,-15.5,8.));
  let abdomen=m.add_or_replace_child(p,"abdomen",CubeListBuilder::create().tex_offs(32,0).add_box([-4.,-10.,-2.],[8.,10.,4.]),PartPose::offset_and_rotation(0.,0.,0.,PI/10.,0.,0.));
@@ -38,8 +40,36 @@ fn pose(m:&mut ModelPart,e:&EntityRenderState){let Some(l)=e.living.as_ref()else
  if let Some((2,t))=crate::enderman_special::read(e.id){let (swing,lift,chest)=if t<18.{let r=(t/18.*PI/2.).sin();(r,0.,r)}else if t<20.{let x=(t-18.)/2.*PI/2.;(1.,x.sin(),x.cos())}else if t<24.{(1.,1.,0.)}else{let r=((t-24.)/6.*PI/2.).cos().max(0.);(r,r,0.)}; c.x_rot-=chest*0.3;for(name,side,lower)in [("right_arm",1.,false),("left_arm",-1.,false),("right_lower_arm",1.,true),("left_lower_arm",-1.,true)]{if let Some(a)=c.get_child_mut(name){a.x_rot-=lift*if lower{0.9}else{0.8};a.y_rot+=swing*0.2*side;a.z_rot+=swing*side*if lower{0.6}else{0.8};if let Some(h)=a.get_child_mut("fore_arm").and_then(|f|f.get_child_mut("hand")){h.y_rot+=swing*1.7*side;}}}}
  crate::ender_block_visual::pose(c,e.id);melee_pose(c,e.id); if let Some(n)=c.get_child_mut("neck"){n.x_rot+=pitch*0.3-breathe*0.02;if let Some(h)=n.get_child_mut("head"){h.x_rot+=pitch*0.5;h.y_rot+=yaw*0.7;h.z_rot-=yaw*0.7;if let Some(m)=h.get_child_mut("mouth"){m.x_rot+=breathe*0.02+0.02;}}}
 }
-impl EntityRenderer for EndermanRenderer{fn submit(&self,e:&EntityRenderState,draw:&mut dyn BlockEntityDrawContext)->Result<(),String>{if crate::ender_clones::read(e.id){return crate::ender_clone_renderer::CloneRenderer.submit(e,draw);}let Some(l)=e.living.as_ref()else{return Err("Missing living state".into());};let mut m=MODEL.get_or_init(build).clone();let death=crate::ender_death::read(e.id);if let Some(t)=death{death_pose(&mut m,t);}else{pose(&mut m,e);}draw.rotate_about([0.,1.,0.],-l.body_rot,[0.;3]);draw.scale([l.scale,-l.scale,-l.scale]);draw.translate([0.,-1.501,0.]);let mut faces=Vec::new();crate::skeleton_renderer::faces(&m,&mut Vec::new(),&mut faces);if let Some(t)=death{if t>80.{let threshold=((t-80.)/200.).clamp(0.,1.);let mut n=0u64;faces.retain(|_|{n+=1;let mut r=n.wrapping_mul(0x9e3779b97f4a7c15);crate::combat::attack_rand(&mut r,1000)as f32/1000.>=threshold});}}for b in faces.chunks(36){let part=ModelPart::new(b.to_vec(),Vec::new(),PartPose::offset(0.,0.,0.));if !draw.model_part(&part,"mutantmonsters:entity/mutant_enderman/mutant_enderman",0xFFFFFF){return Err("Original enderman sprite missing".into());}}
- if death.is_some_and(|t|t>80.){return Ok(());}crate::ender_block_visual::render(&m,e,draw);draw.unlit(true);for b in faces.chunks(36){let part=ModelPart::new(b.to_vec(),Vec::new(),PartPose::offset(0.,0.,0.));let _=draw.model_part(&part,"mutantmonsters:entity/mutant_enderman/mutant_enderman_eyes",0xFFFFFF);}draw.unlit(false);Ok(())}}
+const BODY_SPRITE:&str="mutantmonsters:entity/mutant_enderman/mutant_enderman";
+const EYES_SPRITE:&str="mutantmonsters:entity/mutant_enderman/mutant_enderman_eyes";
+fn flat_model(base:&ModelPart,posed:&ModelPart,death:Option<f32>)->Vec<ModelPolygon>{
+ let mut faces=Vec::new();crate::skeleton_renderer::faces_from(base,posed,&[],&mut faces);
+ if let Some(t)=death{if t>80.{let threshold=((t-80.)/200.).clamp(0.,1.);let mut n=0u64;faces.retain(|_|{n+=1;let mut r=n.wrapping_mul(0x9e3779b97f4a7c15);crate::combat::attack_rand(&mut r,1000)as f32/1000.>=threshold});}}
+ faces
+}
+fn draw_flat(d:&mut dyn BlockEntityDrawContext,faces:&[ModelPolygon],sprite:&str)->bool{
+ for b in faces.chunks(36){let part=ModelPart::new(b.to_vec(),Vec::new(),PartPose::offset(0.,0.,0.));if !d.model_part(&part,sprite,0xFFFFFF)&&sprite==BODY_SPRITE{return false;}}
+ true
+}
+impl EntityRenderer for EndermanRenderer{
+ fn submit(&self,e:&EntityRenderState,draw:&mut dyn BlockEntityDrawContext)->Result<(),String>{
+  if crate::ender_clones::read(e.id){return crate::ender_clone_renderer::CloneRenderer.submit(e,draw);}
+  let Some(l)=e.living.as_ref()else{return Err("Missing living state".into());};
+  let base=MODEL.get_or_init(build);let mut m=CACHE.pose(base);let death=crate::ender_death::read(e.id);
+  if let Some(t)=death{death_pose(&mut m,t);}else{pose(&mut m,e);}
+  draw.rotate_about([0.,1.,0.],-l.body_rot,[0.;3]);draw.scale([l.scale,-l.scale,-l.scale]);draw.translate([0.,-1.501,0.]);
+  let dissolve=death.is_some_and(|t|t>80.);
+  let mut flat=None;
+  if dissolve||!CACHE.try_draw(draw,&m,BODY_SPRITE,0xFFFFFF){
+   let f=flat.get_or_insert_with(||flat_model(base,&m,death));
+   if !draw_flat(draw,f,BODY_SPRITE){return Err("Original enderman sprite missing".into());}
+  }
+  if dissolve{return Ok(());}
+  crate::ender_block_visual::render(&m,e,draw);draw.unlit(true);
+  if !CACHE.try_draw(draw,&m,EYES_SPRITE,0xFFFFFF){let f=flat.get_or_insert_with(||flat_model(base,&m,death));let _=draw_flat(draw,f,EYES_SPRITE);}
+  draw.unlit(false);Ok(())
+ }
+}
 #[cfg(test)]mod tests{use super::*;#[test]fn four_arms(){let m=build();let c=m.get_child("pelvis").unwrap().get_child("abdomen").unwrap().get_child("chest").unwrap();for n in ["right_arm","left_arm","right_lower_arm","left_lower_arm"]{assert!(c.get_child(n).unwrap().get_child("fore_arm").unwrap().get_child("hand").is_some());}}}
 
 

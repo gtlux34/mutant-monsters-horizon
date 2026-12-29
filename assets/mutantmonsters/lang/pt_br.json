@@ -52,5 +52,12 @@
   "gui.mutantmonsters.tracker.option.2.0": "Anda no ombro: NÃO",
   "gui.mutantmonsters.tracker.option.2.1": "Anda no ombro: SIM",
   "itemGroup.mutantmonsters.monsters": "Monstros Mutantes",
-  "entity.mutantmonsters.chemical_x_bottle": "Frasco de Químico X"
+  "entity.mutantmonsters.chemical_x_bottle": "Frasco de Químico X",
+  "gui.mutantmonsters.tracker.title": "Creeper Servo",
+  "gui.mutantmonsters.tracker.health": "Vida",
+  "gui.mutantmonsters.tracker.explosion": "Explosão",
+  "gui.mutantmonsters.tracker.radius": "Raio",
+  "gui.mutantmonsters.tracker.continuous": "Contínua",
+  "gui.mutantmonsters.tracker.once": "Uma vez",
+  "gui.mutantmonsters.tracker.name": "Nome"
 }

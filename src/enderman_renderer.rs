@@ -47,8 +47,8 @@ fn flat_model(base:&ModelPart,posed:&ModelPart,death:Option<f32>)->Vec<ModelPoly
  if let Some(t)=death{if t>80.{let threshold=((t-80.)/200.).clamp(0.,1.);let mut n=0u64;faces.retain(|_|{n+=1;let mut r=n.wrapping_mul(0x9e3779b97f4a7c15);crate::combat::attack_rand(&mut r,1000)as f32/1000.>=threshold});}}
  faces
 }
-fn draw_flat(d:&mut dyn BlockEntityDrawContext,faces:&[ModelPolygon],sprite:&str)->bool{
- for b in faces.chunks(36){let part=ModelPart::new(b.to_vec(),Vec::new(),PartPose::offset(0.,0.,0.));if !d.model_part(&part,sprite,0xFFFFFF)&&sprite==BODY_SPRITE{return false;}}
+fn draw_flat(d:&mut dyn BlockEntityDrawContext,faces:&[ModelPolygon],sprite:&str,hurt:bool)->bool{
+ for b in faces.chunks(36){let part=ModelPart::new(b.to_vec(),Vec::new(),PartPose::offset(0.,0.,0.));if !d.model_part_with_hurt_overlay(&part,sprite,0xFFFFFF,hurt)&&sprite==BODY_SPRITE{return false;}}
  true
 }
 impl EntityRenderer for EndermanRenderer{
@@ -59,14 +59,16 @@ impl EntityRenderer for EndermanRenderer{
   if let Some(t)=death{death_pose(&mut m,t);}else{pose(&mut m,e);}
   draw.rotate_about([0.,1.,0.],-l.body_rot,[0.;3]);draw.scale([l.scale,-l.scale,-l.scale]);draw.translate([0.,-1.501,0.]);
   let dissolve=death.is_some_and(|t|t>80.);
+  // Forge only uses hurtTime for this mutant, not the long death animation.
+  let hurt=l.has_red_overlay&&l.death_time==0.&&!dissolve;
   let mut flat=None;
-  if dissolve||!CACHE.try_draw(draw,&m,BODY_SPRITE,0xFFFFFF){
+  if dissolve||!CACHE.try_draw(draw,&m,BODY_SPRITE,0xFFFFFF,hurt){
    let f=flat.get_or_insert_with(||flat_model(base,&m,death));
-   if !draw_flat(draw,f,BODY_SPRITE){return Err("Original enderman sprite missing".into());}
+   if !draw_flat(draw,f,BODY_SPRITE,hurt){return Err("Original enderman sprite missing".into());}
   }
   if dissolve{return Ok(());}
   crate::ender_block_visual::render(&m,e,draw);draw.unlit(true);
-  if !CACHE.try_draw(draw,&m,EYES_SPRITE,0xFFFFFF){let f=flat.get_or_insert_with(||flat_model(base,&m,death));let _=draw_flat(draw,f,EYES_SPRITE);}
+  if !CACHE.try_draw(draw,&m,EYES_SPRITE,0xFFFFFF,false){let f=flat.get_or_insert_with(||flat_model(base,&m,death));let _=draw_flat(draw,f,EYES_SPRITE,false);}
   draw.unlit(false);Ok(())
  }
 }

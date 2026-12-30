@@ -1,15 +1,15 @@
 {
-  "type": "minecraft:brewing",
   "input": {
     "item": "minecraft:splash_potion",
     "potion_contents": {
       "potions": "minecraft:thick"
     }
   },
+  "output": {
+    "id": "mutantmonsters:chemical_x"
+  },
   "reagent": {
     "item": "mutantmonsters:hulk_hammer"
   },
-  "output": {
-    "id": "mutantmonsters:chemical_x"
-  }
+  "type": "minecraft:brewing"
 }

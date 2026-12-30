@@ -56,8 +56,8 @@ impl EntityRenderer for CreeperRenderer{
         draw.rotate_about([0.,1.,0.],-l.body_rot,[0.;3]);
         let scale=l.scale*(1.2-death/100.*0.4);
         draw.scale([scale,-scale,-scale]);draw.translate([0.,-1.501,0.]);
-        if !CACHE.draw(draw,base,&model,SPRITE,0xFFFFFF){return Err("Original mutant creeper sprite missing".into());}
-        if charged{let base_armor=ARMOR.get_or_init(||build_with(CubeDeformation::new(2.)));let mut armor=ARMOR_CACHE.pose(base_armor);pose(&mut armor,e,swing);draw.unlit(true);let _=ARMOR_CACHE.draw(draw,base_armor,&armor,"entity/creeper/creeper_armor",0xFFFFFF);draw.unlit(false);}
+        if !CACHE.draw(draw,base,&model,SPRITE,0xFFFFFF,l.has_red_overlay){return Err("Original mutant creeper sprite missing".into());}
+        if charged{let base_armor=ARMOR.get_or_init(||build_with(CubeDeformation::new(2.)));let mut armor=ARMOR_CACHE.pose(base_armor);pose(&mut armor,e,swing);draw.unlit(true);let _=ARMOR_CACHE.draw(draw,base_armor,&armor,"entity/creeper/creeper_armor",0xFFFFFF,false);draw.unlit(false);}
         Ok(())
     }
 }

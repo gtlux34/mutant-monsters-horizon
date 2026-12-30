@@ -114,7 +114,7 @@ impl EntityRenderer for ZombieRenderer {
         let scale=s.scale*1.3;
         draw.scale([scale,-scale,-scale]);
         draw.translate([0.,-1.501,0.]);
-        if !CACHE.draw(draw,base,&model,SPRITE,0xFFFFFF) { return Err("Original mutant zombie sprite missing".into()); }
+        if !CACHE.draw(draw,base,&model,SPRITE,0xFFFFFF,s.has_red_overlay) { return Err("Original mutant zombie sprite missing".into()); }
         Ok(())
     }
 }

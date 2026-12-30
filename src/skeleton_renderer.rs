@@ -136,7 +136,7 @@ impl EntityRenderer for SkeletonRenderer{
  // exposes the render death timer but no write-side setter: hide the corpse
  // while its ordinary server-side death/loot cleanup finishes.
  if l.death_time>0.{return Ok(());}
- let base=MODEL.get_or_init(build);let mut m=BODY_POSE.pose(base);pose(&mut m,e);ranged_pose(&mut m,e);draw.rotate_about([0.,1.,0.],-l.body_rot,[0.;3]);draw.scale([l.scale,-l.scale,-l.scale]);draw.translate([0.,-1.501,0.]);if !FLAT_BODY.try_draw(draw,base,&m,&[],"mutantmonsters:entity/mutant_skeleton"){let mut polys=Vec::with_capacity(216);faces_from(base,&m,&[],&mut polys);for batch in polys.chunks(36){let part=ModelPart::new(batch.to_vec(),Vec::new(),PartPose::offset(0.,0.,0.));if !draw.model_part(&part,"mutantmonsters:entity/mutant_skeleton",0xFFFFFF){return Err("Original skeleton sprite missing".into());}}}if let Some(path)=hand_path(&m){let mut bow=Vec::with_capacity(54);let cb_base=CROSSBOW.get_or_init(crossbow);let mut cb=BOW_POSE.pose(cb_base);bow_pose(&mut cb,e);if !FLAT_BOW.try_draw(draw,cb_base,&cb,&path,"mutantmonsters:entity/mutant_crossbow"){faces_from(cb_base,&cb,&path,&mut bow);for batch in bow.chunks(36){let part=ModelPart::new(batch.to_vec(),Vec::new(),PartPose::offset(0.,0.,0.));if !draw.model_part(&part,"mutantmonsters:entity/mutant_crossbow",0xFFFFFF){return Err("Original crossbow sprite missing".into());}}}}Ok(())}
+ let base=MODEL.get_or_init(build);let mut m=BODY_POSE.pose(base);pose(&mut m,e);ranged_pose(&mut m,e);draw.rotate_about([0.,1.,0.],-l.body_rot,[0.;3]);draw.scale([l.scale,-l.scale,-l.scale]);draw.translate([0.,-1.501,0.]);if !BODY_POSE.try_draw(draw,&m,"mutantmonsters:entity/mutant_skeleton",0xFFFFFF,l.has_red_overlay){let mut polys=Vec::with_capacity(216);faces_from(base,&m,&[],&mut polys);for batch in polys.chunks(36){let part=ModelPart::new(batch.to_vec(),Vec::new(),PartPose::offset(0.,0.,0.));if !draw.model_part_with_hurt_overlay(&part,"mutantmonsters:entity/mutant_skeleton",0xFFFFFF,l.has_red_overlay){return Err("Original skeleton sprite missing".into());}}}if let Some(path)=hand_path(&m){let mut bow=Vec::with_capacity(54);let cb_base=CROSSBOW.get_or_init(crossbow);let mut cb=BOW_POSE.pose(cb_base);bow_pose(&mut cb,e);if !FLAT_BOW.try_draw(draw,cb_base,&cb,&path,"mutantmonsters:entity/mutant_crossbow"){faces_from(cb_base,&cb,&path,&mut bow);for batch in bow.chunks(36){let part=ModelPart::new(batch.to_vec(),Vec::new(),PartPose::offset(0.,0.,0.));if !draw.model_part(&part,"mutantmonsters:entity/mutant_crossbow",0xFFFFFF){return Err("Original crossbow sprite missing".into());}}}}Ok(())}
 }
 #[cfg(test)]mod tests{use super::*;#[test]fn full_skeleton_ribcage(){let root=build();let p=root.get_child("base").unwrap().get_child("pelvis").unwrap();let mut m=p.get_child("waist").unwrap();for i in 1..=3{m=m.get_child(&format!("middle{i}")).unwrap();for side in ["left","right"]{assert!(m.get_child(&format!("{side}_rib1")).unwrap().get_child("rib2").unwrap().get_child("rib3").is_some());}}assert!(m.get_child("neck").is_some());}}
 
@@ -252,9 +252,9 @@ impl FlatCache{
   overrides.len()==handle.parts as usize&&d.kept_model(handle,&overrides,tex,0xFFFFFF)
  }
 }
-static FLAT_BODY:FlatCache=FlatCache::new();static FLAT_BOW:FlatCache=FlatCache::new();
+static FLAT_BOW:FlatCache=FlatCache::new();
 pub fn prepare_kept(h:&mut dyn ClientHost){
- FLAT_BODY.initialize(h,"mutantmonsters:kept_skeleton_flat",MODEL.get_or_init(build));
+ BODY_POSE.initialize(h,"mutantmonsters:kept_skeleton_indexed",MODEL.get_or_init(build));
  FLAT_BOW.initialize(h,"mutantmonsters:kept_crossbow_flat",CROSSBOW.get_or_init(crossbow));
 }
 fn flat_geometry(base:&ModelPart)->ModelPart{
